@@ -1,0 +1,2181 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>IA VIRAL</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>/* Fontes locais: o site abre igual mesmo sem internet */
+@font-face{font-family:'Unbounded';src:url('fonts/Unbounded.ttf') format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Manrope';src:url('fonts/Manrope.ttf') format('truetype');font-weight:200 800;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('fonts/JetBrainsMono.ttf') format('truetype');font-weight:100 800;font-display:swap}
+</style>
+<style>
+/* Layout: trilho lateral fixo (desktop) + barra inferior (mobile); conteúdo em coluna de leitura larga. Visual único escuro, por escolha. */
+:root{
+  --void:#05060b;        /* preto profundo */
+  --panel:#0c0f1a;       /* superfícies */
+  --panel-2:#121629;
+  --line:#1e2440;
+  --ink:#eef1ff;         /* texto */
+  --muted:#8d94b8;
+  --volt:#2f7bff;        /* azul elétrico */
+  --volt-soft:#2f7bff26;
+  --plasma:#8a4dff;      /* roxo futurista */
+  --plasma-soft:#8a4dff22;
+  --ok:#2bd99f; --warn:#ffb547; --bad:#ff5d73;
+  --f-display:"Unbounded","Space Grotesk",system-ui,sans-serif;
+  --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:14px; --side:248px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--void)}
+a{color:var(--volt)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--volt);outline-offset:2px;border-radius:8px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--volt)}
+.muted{color:var(--muted)}
+
+/* ---------- shell ---------- */
+.side{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 16px calc(14px + env(safe-area-inset-left,0px));z-index:40;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px 14px;text-decoration:none;color:var(--ink)}
+.brand b{font-family:var(--f-display);font-weight:800;font-size:17px;letter-spacing:.02em}
+.brand b span{color:var(--volt)}
+.nav-group{font-family:var(--f-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:12px 10px 4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px}
+.nav a svg{width:18px;height:18px;flex:none}
+.nav a:hover{color:var(--ink);background:var(--panel-2)}
+.nav a[aria-current="page"]{color:var(--ink);background:linear-gradient(90deg,var(--volt-soft),transparent)}
+.nav a[aria-current="page"] svg{color:var(--volt)}
+.ai-state{margin-top:auto;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);margin-top:5px;flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 0 4px #2bd99f22}
+
+.main{margin-left:var(--side);min-height:100vh}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--void) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:12px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1180px;margin:0 auto}
+.search-btn{flex:1;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--muted);cursor:pointer;text-align:left;min-width:0}
+.search-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.search-btn kbd{margin-left:auto;font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.mbrand{display:none}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.view{display:flex;flex-direction:column;gap:28px;animation:rise .35s ease both}
+@keyframes rise{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tabbar{display:none}
+
+/* ---------- componentes ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--panel-2);border-radius:11px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s,background .15s}
+.btn:hover{border-color:var(--volt)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--volt);border-color:var(--volt);color:#fff}
+.btn.primary:hover{background:#4a8dff}
+.btn.ai{background:linear-gradient(120deg,var(--volt),var(--plasma));border:0;color:#fff}
+.btn.ghost{background:transparent}
+.btn.sm{padding:7px 11px;font-size:12.5px;border-radius:9px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.fav-on{color:var(--warn);border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.head{display:flex;flex-direction:column;gap:8px;max-width:760px}
+.head h1{font-size:clamp(24px,3.4vw,34px);font-weight:700}
+.head p{margin:0;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;transition:border-color .2s,transform .2s}
+.card:hover{border-color:#2f7bff66}
+.card h3{font-size:15px;font-weight:700;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:13.5px}
+.card .foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted);white-space:nowrap}
+.chip.blue{color:#8fb6ff;border-color:#2f7bff55;background:var(--volt-soft)}
+.chip.violet{color:#c0a4ff;border-color:#8a4dff55;background:var(--plasma-soft)}
+.chip.ext{color:var(--warn);border-color:#ffb54755}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pill-btn{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.pill-btn[aria-pressed="true"]{color:#fff;background:var(--volt);border-color:var(--volt)}
+.scroller{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+
+label.f{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted);min-width:0}
+input.in,select.in,textarea.in{background:var(--void);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;font-size:14px;color:var(--ink);font-weight:500}
+textarea.in{resize:vertical;min-height:90px;line-height:1.5}
+input.in:focus,select.in:focus,textarea.in:focus{border-color:var(--volt);outline:none}
+.form{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.form .span{grid-column:1/-1}
+
+.out{display:flex;flex-direction:column;gap:12px}
+.block{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.block-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--panel-2)}
+.block-h span{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8fb6ff}
+.block pre,pre.code{margin:0;padding:14px;font-family:var(--f-mono);font-size:12.8px;line-height:1.65;white-space:pre-wrap;word-break:break-word;color:#d9def7;max-height:520px;overflow:auto}
+.note{font-size:12.5px;color:var(--muted);border-left:2px solid var(--plasma);padding:4px 0 4px 12px}
+.warnbox{font-size:13px;border:1px solid #ffb54755;background:#ffb54710;border-radius:12px;padding:12px 14px;color:#ffd79a}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--muted);font-size:14px}
+.split{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sec-title h2{font-size:19px;font-weight:700}
+
+/* ---------- home ---------- */
+.hero{position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;padding:clamp(28px,5vw,56px);background:radial-gradient(120% 90% at 100% 0%,#8a4dff1f,transparent 55%),radial-gradient(80% 70% at 0% 100%,#2f7bff1a,transparent 60%),var(--panel)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+.hero-in{position:relative;display:flex;flex-direction:column;gap:18px;max-width:780px}
+.hero h1{font-size:clamp(28px,5.4vw,56px);font-weight:800;line-height:1.04;letter-spacing:-.025em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#6ea4ff,#b28bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:#b9bfdd;font-size:clamp(15px,1.6vw,17px);max-width:640px}
+.slogan{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.18em;color:var(--muted)}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:6px}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-family:var(--f-display);font-size:22px;font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;color:var(--muted)}
+.feature{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:var(--ink)}
+.ficon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--volt-soft);color:#8fb6ff}
+.ficon.v{background:var(--plasma-soft);color:#c0a4ff}
+.ficon svg{width:20px;height:20px}
+.news{display:flex;flex-direction:column;gap:0}
+.news div{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.news div:last-child{border:0}
+.news time{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.ex{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+
+/* ---------- score ---------- */
+.meter{display:grid;grid-template-columns:150px 1fr 38px;gap:10px;align-items:center;font-size:13px}
+.bar{height:8px;border-radius:99px;background:var(--panel-2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--volt),var(--plasma))}
+.meter b{font-variant-numeric:tabular-nums;text-align:right}
+.big-score{font-family:var(--f-display);font-size:48px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+
+/* ---------- modal & palette ---------- */
+.overlay{position:fixed;inset:0;z-index:80;background:#02030899;backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:calc(6vh + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 12px max(12px,env(safe-area-inset-left,0px));overflow-y:auto}
+.modal{width:min(860px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;max-height:none}
+.modal-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:18px 20px;border-bottom:1px solid var(--line)}
+.modal-b{padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+.x{background:none;border:1px solid var(--line);border-radius:10px;width:36px;height:36px;cursor:pointer;flex:none;color:var(--muted);font-size:18px}
+.meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.meta div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+.meta b{display:block;font-size:10.5px;font-family:var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.pal{width:min(640px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pal input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);padding:16px 18px;font-size:16px;outline:none}
+.pal ul{list-style:none;margin:0;padding:6px;max-height:60vh;overflow-y:auto}
+.pal li button{width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.pal li button:hover,.pal li button.sel{background:var(--panel-2)}
+.pal small{color:var(--muted);font-size:11.5px;white-space:nowrap}
+
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);opacity:0;z-index:90;background:var(--ink);color:var(--void);font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.spin{width:16px;height:16px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.skeleton{height:14px;border-radius:6px;background:linear-gradient(90deg,var(--panel-2),#1b2140,var(--panel-2));background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* ---------- responsivo ---------- */
+@media (max-width:980px){.split,.ex{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .side{transform:translateX(-102%);transition:transform .25s;width:280px;z-index:85}
+  .side.open{transform:none;box-shadow:20px 0 60px #000a}
+  .main{margin-left:0}
+  .mbrand{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer}
+  .search-btn kbd{display:none}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--muted);text-decoration:none;padding:6px 0;border-radius:10px}
+  .tabbar a svg{width:20px;height:20px}
+  .tabbar a[aria-current="page"]{color:var(--ink)}
+  .tabbar a[aria-current="page"] svg{color:var(--volt)}
+  .scrim{position:fixed;inset:0;background:#0008;z-index:84}
+  .meter{grid-template-columns:110px 1fr 34px}
+  .news div{grid-template-columns:1fr;gap:2px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero canvas{display:none}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="brandgrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2f7bff"/><stop offset="1" stop-color="#a06bff"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 48 48">
+      <rect x="2" y="2" width="44" height="44" rx="13" fill="#0b0f22" stroke="url(#brandgrad)" stroke-width="1.5"/>
+      <path d="M17 13 L35 24 L17 35 Z" fill="none" stroke="url(#brandgrad)" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="17" cy="13" r="3.4" fill="#2f7bff"/><circle cx="35" cy="24" r="3.4" fill="#a06bff"/><circle cx="17" cy="35" r="3.4" fill="#5d8dff"/>
+      <path d="M24 24 L30 18 M30 18 h-4 M30 18 v4" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lib" viewBox="0 0 24 24"><path d="M4 5h6v14H4zM14 5h6v14h-6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 9h1M16.5 9h1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 9h18M3 15h18M8 5v4M16 5v4M8 15v4M16 15v4" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-studio" viewBox="0 0 24 24"><path d="M4 20l6-6M14 4l6 6-8 8-6-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="8" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-avatar" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 15h9" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="11" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 10h4M14 14h4M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<aside class="side" id="side" aria-label="Navegação principal">
+  <a class="brand" href="#inicio"><svg width="34" height="34"><use href="#logo"/></svg><b>IA <span>VIRAL</span></b></a>
+  <nav class="nav" id="nav">
+    <a href="#inicio" data-r="inicio"><svg><use href="#i-home"/></svg>Início</a>
+    <div class="nav-group">Criar</div>
+    <a href="#prompts" data-r="prompts"><svg><use href="#i-lib"/></svg>Central de Prompts</a>
+    <a href="#master" data-r="master"><svg><use href="#i-spark"/></svg>Prompt Master IA</a>
+    <a href="#cinema" data-r="cinema"><svg><use href="#i-film"/></svg>Cinema Prompt Engine</a>
+    <a href="#studio" data-r="studio"><svg><use href="#i-studio"/></svg>IA Viral Studio</a>
+    <a href="#avatar" data-r="avatar"><svg><use href="#i-avatar"/></svg>Avatar AI Studio</a>
+    <div class="nav-group">Crescer</div>
+    <a href="#lab" data-r="lab"><svg><use href="#i-lab"/></svg>Viral Lab</a>
+    <a href="#agenda" data-r="agenda"><svg><use href="#i-cal"/></svg>Plano de 7 dias</a>
+    <a href="#auditor" data-r="auditor"><svg><use href="#i-check"/></svg>Auditor de Prompt</a>
+    <div class="nav-group">Você</div>
+    <a href="#painel" data-r="painel"><svg><use href="#i-user"/></svg>Meu Painel</a>
+  </nav>
+  <div class="ai-state" id="aiState"><span class="dot" id="aiDot"></span><span id="aiText">Verificando conexão com IA…</span></div>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <div class="top-in">
+      <button class="mbrand" id="menuBtn" aria-label="Abrir menu"><svg width="32" height="32"><use href="#logo"/></svg></button>
+      <button class="search-btn" id="searchBtn"><svg width="18" height="18"><use href="#i-search"/></svg><span>Buscar prompts, ferramentas, seções…</span><kbd>Ctrl K</kbd></button>
+    </div>
+  </header>
+  <main class="wrap" id="app" tabindex="-1"></main>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="Atalhos">
+  <a href="#inicio" data-r="inicio"><svg><use href="#i-home"/></svg>Início</a>
+  <a href="#prompts" data-r="prompts"><svg><use href="#i-lib"/></svg>Prompts</a>
+  <a href="#master" data-r="master"><svg><use href="#i-spark"/></svg>Gerar</a>
+  <a href="#lab" data-r="lab"><svg><use href="#i-lab"/></svg>Lab</a>
+  <a href="#painel" data-r="painel"><svg><use href="#i-user"/></svg>Painel</a>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="layer"></div>
+<script>
+/* =========================================================
+   IA VIRAL — DADOS
+   Padrão editorial de todo prompt: CONTEXTO · OBJETIVO · DIREÇÃO CRIATIVA ·
+   ESPECIFICAÇÕES · RESTRIÇÕES · RESULTADO ESPERADO. Variáveis em {{chave}}.
+   ========================================================= */
+const CATS = [
+ ["tiktok","TikTok"],["reels","Instagram Reels"],["shorts","YouTube Shorts"],["cinema","Vídeos cinematográficos"],
+ ["img","Edição de imagens"],["videoed","Edição profissional de vídeo"],["ia","Inteligência artificial"],["personagens","Personagens digitais"],
+ ["avatares","Avatares realistas"],["heygen","HeyGen"],["claude","Claude"],["story","Storytelling"],
+ ["motiv","Vídeos motivacionais"],["futuro","Vídeos futuristas"],["publi","Publicidade"],["negocios","Negócios digitais"],
+ ["edu","Conteúdos educativos"],["anim","Animações"],["thumb","Thumbnails e capas"],["trends","Tendências"],
+ ["cortes","Cortes de podcast"],["ugc","UGC e reviews"],["ecom","E-commerce"]
+];
+const CAT = Object.fromEntries(CATS);
+const NEWCATS = new Set(["cortes","ugc","ecom"]);
+
+const P = [];
+function add(cat,id,name,desc,goal,tool,vars,body,use,pop,date){P.push({cat,id,name,desc,goal,tool,vars,body:body.trim(),use,pop,date})}
+const V = (o)=>o; // vars: {chave:[rótulo, padrão]}
+
+/* ---------- TIKTOK ---------- */
+add("tiktok","tt-roteiro-3s","Roteiro TikTok com gancho de 3 segundos",
+"Roteiro vertical completo com gancho forte, desenvolvimento em blocos curtos e CTA natural.",
+"Prender a atenção nos 3 primeiros segundos e manter o ritmo até o fim.",
+"Claude, ChatGPT ou Gemini",
+V({tema:["Tema do vídeo","3 erros que travam o crescimento no TikTok"],publico:["Público","criadores iniciantes de 16 a 30 anos"],duracao:["Duração","30 segundos"],tom:["Tom","direto, enérgico e bem-humorado"]}),`
+[CONTEXTO]
+Você é roteirista especialista em vídeos curtos verticais para TikTok, com domínio de retenção e ritmo.
+
+[OBJETIVO]
+Escrever um roteiro de {{duracao}} sobre "{{tema}}" para {{publico}}.
+
+[DIREÇÃO CRIATIVA]
+- Tom: {{tom}}.
+- Gancho (0–3s): uma frase que crie curiosidade, contradição ou promessa concreta. Nada de "Oi, gente".
+- Desenvolvimento: blocos de 3–5 segundos, cada um com uma única ideia.
+- Uma virada ou revelação perto de 70% do vídeo para segurar quem está saindo.
+- CTA final integrado ao conteúdo (comentar, salvar ou seguir), sem implorar.
+
+[ESPECIFICAÇÕES]
+Entregue em tabela com colunas: Tempo | Fala (texto falado) | Texto na tela | Visual/ação | Corte.
+Inclua 3 opções alternativas de gancho e 1 sugestão de áudio/clima sonoro.
+
+[RESTRIÇÕES]
+- Frases com no máximo 12 palavras.
+- Linguagem falada brasileira, sem jargão técnico sem explicação.
+- Não prometa resultados garantidos nem use informações falsas.
+
+[RESULTADO ESPERADO]
+Roteiro pronto para gravar, com tempo total compatível com {{duracao}} e legenda curta (até 150 caracteres) com 3–5 hashtags relevantes.`,
+"Cole em um assistente de texto. Ajuste as variáveis e peça variações de gancho até encontrar o mais forte.",98,"2026-10-28");
+
+add("tiktok","tt-trend-adapt","Adaptador de trend para seu nicho",
+"Transforma um formato em alta em um vídeo original alinhado ao seu nicho.",
+"Aproveitar o formato de uma trend sem copiar e sem perder identidade.",
+"Claude, ChatGPT ou Gemini",
+V({trend:["Descrição da trend","pessoa reage a um 'antes e depois' com zoom dramático"],nicho:["Seu nicho","confeitaria caseira"],marca:["Personalidade do perfil","acolhedora e engraçada"]}),`
+[CONTEXTO]
+Você é estrategista de conteúdo para TikTok e entende por que formatos virais funcionam (estrutura, ritmo, surpresa).
+
+[OBJETIVO]
+Adaptar a trend "{{trend}}" para o nicho {{nicho}}, mantendo a personalidade {{marca}}.
+
+[DIREÇÃO CRIATIVA]
+1. Explique em 3 linhas o mecanismo que faz a trend funcionar.
+2. Crie 5 adaptações originais para {{nicho}}, cada uma com: conceito, gancho, ação visual, payoff.
+3. Classifique as 5 por facilidade de produção (baixa/média/alta).
+4. Escolha a melhor e escreva o roteiro cena a cena.
+
+[ESPECIFICAÇÕES]
+Formato vertical 9:16, 15–30s. Indique enquadramento, texto na tela e momento exato do áudio.
+
+[RESTRIÇÕES]
+- Não reutilize falas, rostos ou marcas de outros criadores.
+- Use áudios da biblioteca da plataforma ou com licença.
+
+[RESULTADO ESPERADO]
+Lista de 5 ideias ranqueadas + 1 roteiro completo pronto para gravação.`,
+"Descreva a trend com suas palavras (formato, áudio, ação). Funciona melhor quando você explica o que acontece no vídeo original.",91,"2026-11-04");
+
+/* ---------- REELS ---------- */
+add("reels","rl-carrossel-reel","Reel educativo que vira carrossel",
+"Roteiro de Reel de 30–45s e o mesmo conteúdo reaproveitado em carrossel de 7 slides.",
+"Produzir dois formatos com um único esforço de pesquisa.",
+"Claude, ChatGPT ou Gemini",
+V({tema:["Tema","como organizar a semana em 15 minutos"],publico:["Público","profissionais autônomos"],estetica:["Estética do perfil","minimalista, tons neutros"]}),`
+[CONTEXTO]
+Você é social media sênior especializado em Instagram, com foco em conteúdo salvável.
+
+[OBJETIVO]
+Criar um Reel e um carrossel sobre "{{tema}}" para {{publico}}.
+
+[DIREÇÃO CRIATIVA]
+Reel (30–45s):
+- Abertura com resultado visual ou afirmação específica.
+- 3 a 5 passos numerados, um por cena.
+- Encerramento: "Salve para usar na segunda-feira" ou equivalente natural.
+Carrossel (7 slides):
+- Slide 1: título-gancho de até 8 palavras.
+- Slides 2–6: um passo por slide, título + 2 linhas.
+- Slide 7: resumo + CTA.
+
+[ESPECIFICAÇÕES]
+Estética: {{estetica}}. Indique paleta, tipografia sugerida e hierarquia de texto. Reel em 9:16; carrossel em 4:5 (1080×1350).
+
+[RESTRIÇÕES]
+Sem textos longos sobre o rosto. Contraste legível. Nada de promessas exageradas.
+
+[RESULTADO ESPERADO]
+Roteiro do Reel em tabela + texto final de cada slide + legenda com até 2.200 caracteres e 5 hashtags.`,
+"Ideal para perfis educativos. Gere primeiro, depois peça 'versão mais curta' para Stories.",86,"2026-09-30");
+
+add("reels","rl-bastidores","Reel de bastidores que gera conexão",
+"Estrutura narrativa de bastidores para humanizar marcas e criadores.",
+"Aumentar identificação e confiança mostrando processo real.",
+"Claude, ChatGPT ou Gemini",
+V({negocio:["Negócio ou atividade","estúdio de tatuagem"],momento:["Momento mostrado","preparação de uma sessão de 6 horas"]}),`
+[CONTEXTO]
+Você é diretor de conteúdo documental para Instagram.
+
+[OBJETIVO]
+Roteirizar um Reel de bastidores de {{negocio}} mostrando {{momento}}.
+
+[DIREÇÃO CRIATIVA]
+- Estrutura: expectativa → processo (com 1 imprevisto real) → resultado → reflexão curta.
+- Planos detalhe (mãos, ferramentas, texturas) intercalados com plano médio.
+- Narração em primeira pessoa, sincera, sem tom de anúncio.
+
+[ESPECIFICAÇÕES]
+20–40s, 9:16, cortes a cada 1,5–2,5s. Sugira trilha calma com batida leve e pontos de sincronização.
+
+[RESTRIÇÕES]
+Não exponha clientes sem autorização. Evite clichês como "ninguém mostra isso".
+
+[RESULTADO ESPERADO]
+Lista de planos a gravar (shot list) + roteiro de narração + legenda.`,
+"Grave os planos da shot list antes de editar; isso economiza horas na edição.",74,"2026-08-19");
+
+/* ---------- SHORTS ---------- */
+add("shorts","sh-loop","Short com loop perfeito",
+"Roteiro cujo final se conecta ao início, incentivando rewatch.",
+"Aumentar o tempo de exibição por meio de repetição natural.",
+"Claude, ChatGPT ou Gemini",
+V({tema:["Tema","curiosidade sobre o espaço"],duracao:["Duração","25 segundos"]}),`
+[CONTEXTO]
+Você é roteirista de YouTube Shorts especializado em retenção e loops.
+
+[OBJETIVO]
+Criar um Short de {{duracao}} sobre "{{tema}}" em que a última frase complete a primeira.
+
+[DIREÇÃO CRIATIVA]
+- A frase inicial deve começar no meio de um raciocínio.
+- O final termina exatamente na palavra que antecede a frase inicial.
+- Ritmo acelerado, um fato por bloco, sem pausas mortas.
+
+[ESPECIFICAÇÕES]
+Tabela: Tempo | Narração | Visual | Texto na tela. Indique onde ocultar o corte do loop (movimento, som ou transição).
+
+[RESTRIÇÕES]
+Fatos verificáveis; se houver incerteza, sinalize "verificar fonte".
+
+[RESULTADO ESPERADO]
+Roteiro com loop testado (leia a última frase + a primeira em voz alta) e 3 títulos de até 60 caracteres.`,
+"Peça ao assistente para indicar fontes dos fatos e confira antes de gravar.",88,"2026-10-10");
+
+add("shorts","sh-serie","Série de Shorts em 5 episódios",
+"Planejamento de série com gancho entre episódios.",
+"Criar hábito de retorno e crescimento de inscritos.",
+"Claude, ChatGPT ou Gemini",
+V({tema:["Tema da série","aprendendo violão do zero em 30 dias"],nicho:["Canal","música para iniciantes"]}),`
+[CONTEXTO]
+Você é produtor de séries para YouTube Shorts.
+
+[OBJETIVO]
+Planejar 5 episódios sobre "{{tema}}" para o canal de {{nicho}}.
+
+[DIREÇÃO CRIATIVA]
+- Cada episódio resolve uma pergunta e abre outra.
+- Identidade fixa: mesma abertura de 1s, mesmo enquadramento, contador "EP 1/5".
+- Arco: problema → tentativas → primeiro avanço → obstáculo → resultado.
+
+[ESPECIFICAÇÕES]
+Para cada episódio: título, gancho, 3 pontos principais, cliffhanger, texto da tela final.
+
+[RESTRIÇÕES]
+Episódios independentes o suficiente para quem chega pelo meio.
+
+[RESULTADO ESPERADO]
+Tabela dos 5 episódios + nome da série + modelo de miniatura consistente.`,
+"Publique com intervalo regular e fixe um comentário com a ordem dos episódios.",69,"2026-07-22");
+
+/* ---------- CINEMA ---------- */
+add("cinema","cn-plano-sequencia","Cena cinematográfica em plano-sequência",
+"Prompt de geração de vídeo com câmera contínua, luz motivada e atmosfera.",
+"Gerar um clipe com linguagem de cinema, sem cortes.",
+"Runway, Kling, Veo, Sora ou Pika",
+V({cena:["Cena","uma ciclista atravessa uma ponte molhada ao amanhecer"],lente:["Lente","35mm"],clima:["Clima","melancólico e esperançoso"],duracao:["Duração","8 segundos"]}),`
+[CENA]
+{{cena}}.
+
+[CÂMERA]
+Plano-sequência contínuo de {{duracao}}, lente {{lente}}, câmera em steadicam acompanhando lateralmente e terminando em leve dolly-in no rosto. Altura dos olhos. Movimento suave, sem tremores.
+
+[LUZ]
+Luz natural motivada pelo nascer do sol, contraluz quente (3200K) recortando a silhueta, preenchimento frio do céu (6500K). Reflexos no asfalto molhado.
+
+[ATMOSFERA]
+Clima {{clima}}. Névoa baixa, partículas no ar, profundidade de campo rasa (f/2).
+
+[ESTILO]
+Fotografia de longa-metragem, grão de película 35mm sutil, color grading teal & orange contido, proporção 2.39:1 ou 9:16 conforme a plataforma.
+
+[RESTRIÇÕES]
+Sem texto na imagem, sem marcas d'água, sem deformações nas mãos e no rosto, sem cortes, física coerente da bicicleta.`,
+"Muitas ferramentas de vídeo respondem melhor em inglês: peça a um assistente para traduzir mantendo a estrutura. Gere 3–4 variações e escolha a melhor.",95,"2026-11-01");
+
+add("cinema","cn-trailer","Trailer de 30s em 6 planos",
+"Sequência de prompts encadeados para montar um trailer.",
+"Criar um mini-trailer coerente entre planos.",
+"Runway, Kling, Veo ou Sora + CapCut/Premiere",
+V({premissa:["Premissa","uma cidade onde as memórias são vendidas"],genero:["Gênero","ficção científica noir"]}),`
+[CONTEXTO]
+Você é diretor de trailers. Gere 6 prompts de vídeo encadeados para a premissa "{{premissa}}" ({{genero}}).
+
+[ESTRUTURA]
+1. Plano de estabelecimento (mundo).
+2. Apresentação do protagonista (rosto, desejo).
+3. Incidente (algo dá errado).
+4. Escalada (ação, ritmo acelerado).
+5. Clímax visual (imagem-assinatura).
+6. Título/fecho (plano simbólico + espaço para letreiro).
+
+[PARA CADA PLANO]
+Descrição visual · movimento de câmera · lente · luz · duração (3–6s) · som sugerido.
+
+[CONSISTÊNCIA]
+Repita em todos os prompts a mesma descrição do protagonista (idade, roupa, cabelo) e a mesma paleta.
+
+[RESTRIÇÕES]
+Personagem fictício. Sem logotipos reais. Sem texto gerado na imagem.
+
+[RESULTADO ESPERADO]
+6 prompts prontos + roteiro de montagem com trilha, cortes no beat e texto de cartela.`,
+"Use a mesma 'seed' ou imagem de referência do personagem em cada geração para manter consistência.",83,"2026-10-15");
+
+/* ---------- IMAGEM ---------- */
+add("img","im-retrato-pro","Retrato profissional a partir de selfie",
+"Transforma uma foto comum em retrato corporativo com luz de estúdio.",
+"Gerar foto de perfil profissional mantendo a identidade da pessoa.",
+"Ferramentas de edição por IA com referência de imagem (ex.: recursos generativos de editores de foto)",
+V({fundo:["Fundo","cinza grafite liso"],roupa:["Roupa","blazer azul-marinho e camisa branca"]}),`
+[ENTRADA]
+Use a foto enviada como referência de identidade. Preserve traços faciais, tom de pele, formato do rosto e penteado.
+
+[EDIÇÃO]
+- Roupa: {{roupa}}, caimento natural.
+- Fundo: {{fundo}}, levemente desfocado.
+- Iluminação: key light suave a 45°, rebatedor do lado oposto, luz de recorte discreta no cabelo.
+- Enquadramento: busto, olhar para a câmera, leve sorriso natural.
+
+[QUALIDADE]
+Pele com textura real (sem efeito plástico), nitidez nos olhos, cores neutras, 4K.
+
+[RESTRIÇÕES]
+Não alterar idade, etnia, peso ou traços. Não adicionar acessórios. Use apenas fotos suas ou com autorização.`,
+"Envie uma foto com boa luz frontal e rosto inteiro visível. Quanto melhor a referência, mais fiel o resultado.",92,"2026-09-12");
+
+add("img","im-restauro","Restauração de foto antiga",
+"Recupera fotos danificadas com fidelidade histórica.",
+"Restaurar sem inventar detalhes que não existiam.",
+"Ferramentas de restauração/upscale por IA",
+V({epoca:["Época","década de 1970"],colorir:["Colorização","sim, cores fiéis à época"]}),`
+[TAREFA]
+Restaurar fotografia da {{epoca}}.
+
+[PASSOS]
+1. Remover riscos, manchas, dobras e poeira.
+2. Reduzir ruído preservando grão natural.
+3. Recuperar nitidez em rostos sem alterar expressões.
+4. Colorização: {{colorir}} — tons de pele naturais, tecidos e objetos coerentes com o período.
+5. Upscale 2× a 4×.
+
+[RESTRIÇÕES]
+Não inventar rostos, objetos ou textos ilegíveis. Onde a informação foi perdida, preferir reconstrução neutra. Manter enquadramento original.`,
+"Digitalize a foto em alta resolução (mín. 600 dpi) antes de usar a IA.",77,"2026-06-05");
+
+/* ---------- EDIÇÃO DE VÍDEO ---------- */
+add("videoed","ve-roteiro-edicao","Roteiro de edição para material bruto",
+"Converte a descrição do seu material bruto em um plano de edição detalhado.",
+"Organizar cortes, ritmo, legendas e som antes de abrir o editor.",
+"Claude ou ChatGPT + CapCut, Premiere ou DaVinci Resolve",
+V({material:["Material bruto","12 minutos de gameplay de Free Fire com 3 abates seguidos e uma derrota engraçada"],duracao:["Duração final","45 segundos"],plataforma:["Plataforma","TikTok"]}),`
+[CONTEXTO]
+Você é editor de vídeo profissional especializado em conteúdo para {{plataforma}}.
+
+[MATERIAL]
+{{material}}.
+
+[OBJETIVO]
+Plano de edição para um vídeo final de {{duracao}}.
+
+[ENTREGUE]
+1. Ordem dos trechos (com a melhor jogada no início ou como teaser).
+2. Pontos de corte e ritmo (onde acelerar, onde segurar).
+3. Efeitos: zoom de impacto, slow motion, freeze frame — onde e por quê.
+4. Legendas dinâmicas: palavras a destacar e estilo.
+5. Som: momentos de efeito sonoro, queda de música, silêncio dramático.
+6. Gancho de abertura e fechamento.
+7. Passo a passo no editor ({{plataforma}} em 9:16, 1080×1920, 30/60fps).
+
+[RESTRIÇÕES]
+Músicas e efeitos licenciados. Sem conteúdo enganoso no título.
+
+[RESULTADO ESPERADO]
+Timeline em tabela (Tempo | Trecho | Efeito | Texto | Som) pronta para executar.`,
+"Descreva o bruto com os melhores momentos e minutagem aproximada. A IA planeja; a edição é feita no seu editor.",96,"2026-11-06");
+
+add("videoed","ve-color","Guia de color grading por clima",
+"Receita de correção e grading com valores de referência.",
+"Dar identidade visual consistente aos vídeos.",
+"DaVinci Resolve, Premiere ou CapCut",
+V({clima:["Clima desejado","noite urbana neon"],camera:["Origem do material","celular em modo padrão"]}),`
+[CONTEXTO]
+Você é colorista profissional. Crie um guia de color grading para o clima "{{clima}}" a partir de material gravado em {{camera}}.
+
+[ENTREGUE]
+1. Correção primária: exposição, balanço de branco, contraste (valores de partida).
+2. Grading: tons de sombra, meios-tons e altas luzes (direção de cor de cada um).
+3. Saturação seletiva e proteção de tons de pele.
+4. Elementos de textura: grão, halation, vinheta (intensidade).
+5. Ordem de nós/camadas recomendada.
+6. Versão simplificada para CapCut (filtros + ajustes manuais).
+
+[RESTRIÇÕES]
+Pele natural, sem estourar altas luzes, legível em telas de celular.
+
+[RESULTADO ESPERADO]
+Receita numerada com valores aproximados e checklist final de revisão.`,
+"Valores variam com o material; use como ponto de partida e ajuste olhando o vetorscópio.",71,"2026-08-08");
+
+/* ---------- IA ---------- */
+add("ia","ia-meta-prompt","Meta-prompt: transforme pedidos vagos em prompts profissionais",
+"Faz a IA entrevistar você antes de escrever o prompt final.",
+"Obter prompts precisos mesmo partindo de uma ideia vaga.",
+"Claude, ChatGPT ou Gemini",
+V({ideia:["Ideia inicial","quero um vídeo sobre minha loja de açaí"]}),`
+[PAPEL]
+Você é engenheiro de prompts sênior.
+
+[TAREFA]
+Minha ideia inicial: "{{ideia}}".
+Antes de escrever qualquer prompt, faça até 6 perguntas objetivas sobre: objetivo, plataforma, público, estilo, duração e restrições. Espere minhas respostas.
+
+[DEPOIS DAS RESPOSTAS]
+Escreva o prompt final em seções: CONTEXTO, OBJETIVO, DIREÇÃO CRIATIVA, ESPECIFICAÇÕES, RESTRIÇÕES, RESULTADO ESPERADO.
+Indique a ferramenta mais adequada e 2 variações (mais curta e mais ousada).
+
+[REGRAS]
+Sem instruções contraditórias. Parâmetros ajustáveis entre colchetes.`,
+"Use quando você não sabe exatamente o que pedir. Responda às perguntas com detalhes.",90,"2026-10-02");
+
+add("ia","ia-revisor","Revisor crítico de qualquer conteúdo",
+"A IA avalia seu roteiro como um editor exigente e propõe melhorias.",
+"Encontrar pontos fracos antes de publicar.",
+"Claude, ChatGPT ou Gemini",
+V({conteudo:["Cole o conteúdo","[cole aqui o roteiro]"],objetivo:["Objetivo do conteúdo","gerar salvamentos"]}),`
+[PAPEL]
+Editor-chefe exigente de conteúdo digital.
+
+[CONTEÚDO]
+{{conteudo}}
+
+[AVALIE]
+Objetivo declarado: {{objetivo}}.
+1. Força do gancho (0–10) e por quê.
+2. Clareza da mensagem principal.
+3. Trechos que derrubam o ritmo (cite a frase).
+4. Promessas exageradas ou afirmações sem base.
+5. CTA: está claro e coerente?
+
+[ENTREGUE]
+Lista de problemas por gravidade + versão reescrita completa + 3 ganchos alternativos.
+
+[REGRA]
+Seja específico; nada de elogios genéricos.`,
+"Cole o texto completo. Peça uma segunda rodada após aplicar as mudanças.",73,"2026-07-14");
+
+/* ---------- PERSONAGENS ---------- */
+add("personagens","pe-bible","Ficha de personagem digital consistente",
+"Cria a 'bíblia' visual e de personalidade de um personagem original.",
+"Manter o mesmo personagem idêntico em dezenas de imagens e vídeos.",
+"Claude/ChatGPT + Midjourney, Leonardo, Ideogram",
+V({conceito:["Conceito","mascote raposa engenheira que explica tecnologia"],estilo:["Estilo","3D estilizado, materiais suaves"]}),`
+[TAREFA]
+Criar a ficha completa de um personagem original: {{conceito}}.
+
+[ENTREGUE]
+1. Nome, idade aparente, personalidade (3 traços), bordão.
+2. Descrição visual fixa: proporções, cores com HEX, roupa, acessórios, marca distintiva.
+3. Estilo: {{estilo}}.
+4. "Bloco de consistência": um parágrafo de 60–80 palavras para colar em TODO prompt de imagem.
+5. 6 prompts de pose/expressão (feliz, surpreso, explicando, pensativo, comemorando, de costas).
+6. Turnaround: frente, perfil, 3/4, costas.
+
+[RESTRIÇÕES]
+Personagem 100% original; não se aproximar de mascotes ou personagens existentes.`,
+"Gere primeiro o turnaround e use a imagem como referência fixa nas próximas gerações.",84,"2026-09-03");
+
+add("personagens","pe-dialogo","Personagem com voz e falas próprias",
+"Define voz, vocabulário e falas para vídeos recorrentes.",
+"Dar personalidade reconhecível ao personagem em roteiros.",
+"Claude, ChatGPT ou Gemini",
+V({personagem:["Personagem","robô mal-humorado que adora café"],tema:["Tema do episódio","dicas de produtividade"]}),`
+[TAREFA]
+Definir a voz de {{personagem}} e escrever um episódio curto sobre {{tema}}.
+
+[GUIA DE VOZ]
+Vocabulário típico, expressões proibidas, ritmo de fala, humor (tipo e limite), como reage a erros.
+
+[EPISÓDIO]
+45s, 9:16. Gancho com fala característica, 3 dicas, piada final coerente com a personalidade.
+
+[RESTRIÇÕES]
+Humor sem estereótipos ofensivos. Personagem original.`,
+"Guarde o guia de voz e cole-o no início de todo novo roteiro do personagem.",62,"2026-06-21");
+
+/* ---------- AVATARES ---------- */
+add("avatares","av-humano-natural","Avatar humano natural (imagem base)",
+"Gera imagem base para avatar realista com aparência crível.",
+"Criar uma pessoa fictícia natural para usar como apresentador.",
+"Midjourney, Leonardo, Flux ou similares",
+V({pessoa:["Descrição","mulher de 30 anos, cabelo cacheado castanho, expressão confiante"],cenario:["Cenário","escritório claro com plantas"]}),`
+[SUJEITO]
+Pessoa fictícia: {{pessoa}}. Olhar direto para a câmera, boca fechada em expressão neutra-simpática (ideal para lip sync).
+
+[ENQUADRAMENTO]
+Plano médio (cintura para cima), centralizado, ombros relaxados, mãos fora do quadro ou em repouso.
+
+[LUZ E CENÁRIO]
+{{cenario}}, luz suave e uniforme no rosto, sem sombras duras na boca, fundo levemente desfocado.
+
+[QUALIDADE]
+Fotorrealista, poros e textura natural de pele, olhos com reflexo de luz, 4K, lente 50mm.
+
+[RESTRIÇÕES]
+Pessoa inexistente; não reproduzir celebridades ou pessoas reais. Sem acessórios cobrindo a boca. Sem texto.`,
+"Para lip sync, rosto frontal e boca fechada dão os melhores resultados.",87,"2026-10-20");
+
+add("avatares","av-expressoes","Direção de expressões e emoções",
+"Marcações de emoção por frase para roteiros de avatar.",
+"Evitar avatares 'robóticos' com expressão única.",
+"Claude/ChatGPT + plataforma de avatar",
+V({roteiro:["Roteiro","[cole o texto da fala]"]}),`
+[TAREFA]
+Anote o roteiro abaixo com direção de atuação para avatar de IA.
+
+[ROTEIRO]
+{{roteiro}}
+
+[PARA CADA FRASE]
+- Emoção (neutro, entusiasmo, empatia, seriedade, surpresa leve).
+- Intensidade de 1 a 5 (prefira 2–3 para naturalidade).
+- Pausa antes/depois em segundos.
+- Gesto sugerido (se a plataforma permitir) e direção do olhar.
+- Palavra a enfatizar.
+
+[REGRAS]
+Variar emoções sem exagero; transições graduais; nunca mais de 2 gestos por frase.`,
+"Use as pausas marcadas como pontuação ou tags de pausa na plataforma escolhida.",66,"2026-08-28");
+
+/* ---------- HEYGEN ---------- */
+add("heygen","hg-apresentador","Script para apresentador virtual (HeyGen)",
+"Texto otimizado para fala de avatar com pausas e ênfases naturais.",
+"Obter um vídeo de apresentador com fala fluida e crível.",
+"HeyGen (ou plataformas similares de avatar)",
+V({tema:["Tema","lançamento do novo plano da academia"],duracao:["Duração","60 segundos"],tom:["Tom","caloroso e profissional"]}),`
+[CONTEXTO]
+Roteiro para avatar com voz sintetizada. Frases curtas são pronunciadas com mais naturalidade.
+
+[OBJETIVO]
+Vídeo de {{duracao}} sobre {{tema}}, tom {{tom}}.
+
+[ESTRUTURA]
+1. Saudação + gancho (até 8s).
+2. Problema do público.
+3. Solução em 3 pontos.
+4. Prova ou exemplo concreto.
+5. CTA único.
+
+[OTIMIZAÇÃO PARA VOZ]
+- Frases de 8 a 15 palavras.
+- Números escritos por extenso quando a pronúncia puder falhar.
+- Siglas com pronúncia indicada entre parênteses.
+- Pausas: use quebras de parágrafo e vírgulas; marque [pausa] onde quiser 0,5–1s.
+
+[DIREÇÃO VISUAL]
+Sugira layout (avatar à esquerda + texto/imagem à direita), trocas de cena a cada 8–12s e B-roll.
+
+[RESTRIÇÕES]
+Use avatar e voz próprios ou licenciados pela plataforma. Não simule pessoas reais sem consentimento.`,
+"No HeyGen, cole cada bloco em uma cena separada para trocar fundos e elementos visuais.",89,"2026-11-08");
+
+add("heygen","hg-multilingue","Vídeo multilíngue com seu próprio avatar",
+"Planeja adaptação de um vídeo para outros idiomas mantendo naturalidade.",
+"Alcançar novos públicos com tradução e dublagem responsáveis.",
+"HeyGen (recursos de tradução de vídeo) ou similares",
+V({idiomas:["Idiomas","espanhol e inglês"],tema:["Tema","tutorial do meu produto"]}),`
+[TAREFA]
+Adaptar o vídeo "{{tema}}" para {{idiomas}}.
+
+[PASSOS]
+1. Transcrever e revisar o texto original.
+2. Localizar (não traduzir literalmente): expressões, exemplos, moedas e unidades.
+3. Ajustar duração: textos traduzidos ficam até 20% maiores; corte palavras desnecessárias.
+4. Revisar pronúncia de nomes próprios e termos técnicos.
+5. Conferir lip sync nas frases mais rápidas.
+
+[ÉTICA]
+Somente com seu rosto e sua voz, ou com autorização por escrito de quem aparece. Informe ao público quando houver dublagem por IA, conforme regras da plataforma.
+
+[RESULTADO ESPERADO]
+Roteiros localizados lado a lado + checklist de revisão por idioma.`,
+"Peça a um falante nativo para revisar ao menos o primeiro vídeo de cada idioma.",64,"2026-09-25");
+
+/* ---------- CLAUDE ---------- */
+add("claude","cl-projeto","Claude como diretor de conteúdo do seu canal",
+"Instruções de projeto para o Claude atuar com contexto fixo do seu canal.",
+"Ter um assistente que conhece sua marca em toda conversa.",
+"Claude (instruções de projeto)",
+V({canal:["Canal","finanças pessoais para jovens"],voz:["Voz da marca","didática, leve, sem economês"],publico:["Público","18 a 28 anos, primeiro emprego"]}),`
+[INSTRUÇÕES DO PROJETO]
+Você é o diretor de conteúdo do canal de {{canal}}.
+
+[QUEM SOMOS]
+Público: {{publico}}. Voz: {{voz}}.
+
+[COMO TRABALHAR]
+- Antes de criar, confirme objetivo e plataforma se eu não informar.
+- Roteiros em tabela (Tempo | Fala | Tela | Visual).
+- Sempre ofereça 3 ganchos alternativos.
+- Sinalize afirmações que precisam de fonte.
+- Avise quando uma ideia parecer repetida com algo que já fizemos na conversa.
+
+[NUNCA]
+Prometer ganhos, usar termos técnicos sem explicar, inventar dados.
+
+[FORMATO]
+Respostas objetivas, com títulos curtos e listas.`,
+"Cole em instruções de um projeto do Claude e adicione exemplos de vídeos seus que deram certo.",80,"2026-10-25");
+
+add("claude","cl-analise-comentarios","Análise de comentários para novas pautas",
+"Transforma comentários do público em ideias de conteúdo.",
+"Criar pautas a partir do que a audiência realmente pergunta.",
+"Claude, ChatGPT ou Gemini",
+V({comentarios:["Comentários","[cole 30–100 comentários]"]}),`
+[TAREFA]
+Analise os comentários abaixo.
+
+{{comentarios}}
+
+[ENTREGUE]
+1. Agrupamento por tema (com contagem aproximada).
+2. Dúvidas recorrentes formuladas como perguntas.
+3. Objeções e críticas.
+4. 10 ideias de vídeo derivadas, com gancho para cada.
+5. 3 comentários que merecem resposta em vídeo.
+
+[REGRAS]
+Não exponha nomes de usuários. Baseie-se só no texto fornecido.`,
+"Copie comentários de vários vídeos para ter padrões mais claros.",58,"2026-05-30");
+
+/* ---------- STORYTELLING ---------- */
+add("story","st-jornada","Jornada do herói em 60 segundos",
+"Estrutura narrativa clássica comprimida para vídeo curto.",
+"Contar uma história pessoal ou de cliente com emoção e ritmo.",
+"Claude, ChatGPT ou Gemini",
+V({historia:["História base","como saí de 0 a 10 mil seguidores depois de quase desistir"],protagonista:["Protagonista","eu mesmo"]}),`
+[TAREFA]
+Transformar "{{historia}}" em roteiro de 60s com {{protagonista}} como protagonista.
+
+[ESTRUTURA]
+- 0–5s: momento mais tenso (começar pelo meio).
+- 5–15s: vida comum antes.
+- 15–30s: chamado e primeira falha.
+- 30–45s: virada (decisão ou descoberta concreta).
+- 45–55s: resultado com detalhe específico (número, imagem, frase).
+- 55–60s: lição em uma frase + convite.
+
+[DIREÇÃO]
+Detalhes sensoriais, falas reais, vulnerabilidade sem drama excessivo.
+
+[RESTRIÇÕES]
+Fatos verdadeiros. Sem exagerar resultados.`,
+"Inclua detalhes reais (datas, lugares, falas). São eles que tornam a história crível.",85,"2026-09-18");
+
+add("story","st-antes-depois","Narrativa antes/depois sem clichê",
+"Mostra transformação com prova e processo, não só resultado.",
+"Gerar credibilidade mostrando o caminho.",
+"Claude, ChatGPT ou Gemini",
+V({transformacao:["Transformação","reforma de um quarto com R$ 800"]}),`
+[TAREFA]
+Roteirizar "{{transformacao}}" em 30–45s.
+
+[REGRAS NARRATIVAS]
+- Mostrar o "depois" por 1s logo no início (promessa visual).
+- Processo em 4–6 etapas com um erro real e como foi resolvido.
+- Números concretos (tempo, custo) na tela.
+- Revelação final com o mesmo ângulo de câmera do "antes".
+
+[ENTREGUE]
+Shot list + narração + textos de tela + legenda.`,
+"Grave o 'antes' sempre do mesmo ponto fixo para a revelação final funcionar.",72,"2026-07-03");
+
+/* ---------- MOTIVACIONAL ---------- */
+add("motiv","mo-discurso","Discurso motivacional com imagens épicas",
+"Texto de narração + direção visual para vídeo inspirador.",
+"Inspirar sem cair em frases prontas.",
+"Claude/ChatGPT + gerador de vídeo ou banco de imagens",
+V({tema:["Tema","recomeçar depois de um fracasso"],publico:["Público","universitários"]}),`
+[TAREFA]
+Narração de 45–60s sobre "{{tema}}" para {{publico}}.
+
+[DIREÇÃO]
+- Evite frases genéricas ("acredite nos seus sonhos").
+- Use uma imagem concreta ou micro-história como fio condutor.
+- Ritmo: começa baixo e contido, cresce, termina com frase curta e firme.
+
+[VISUAL]
+Para cada trecho, descreva o plano (paisagem, gesto, close) e a intensidade da trilha.
+
+[ÁUDIO]
+Voz grave e pausada; trilha orquestral ou piano que cresce; silêncio de 1s antes da frase final.
+
+[RESTRIÇÕES]
+Não atribuir citações a pessoas reais sem fonte confirmada.`,
+"Grave a narração antes e edite as imagens no ritmo da voz.",76,"2026-08-01");
+
+add("motiv","mo-disciplina","Série 'Um minuto de disciplina'",
+"Formato recorrente com micro-desafio diário.",
+"Engajar com ação prática, não só inspiração.",
+"Claude, ChatGPT ou Gemini",
+V({area:["Área","hábitos de estudo"]}),`
+[TAREFA]
+Criar 7 episódios curtos sobre {{area}}.
+
+[CADA EPISÓDIO]
+- Gancho com um dado ou pergunta.
+- Explicação em 3 frases.
+- Micro-desafio para hoje (até 10 minutos).
+- Pergunta para comentar o resultado.
+
+[ESTILO]
+Close no rosto, fundo neutro, legendas grandes, contador "Dia X/7".`,
+"Responda aos comentários no dia seguinte para reforçar a comunidade.",57,"2026-04-27");
+
+/* ---------- FUTURISTA ---------- */
+add("futuro","fu-cidade-2090","Cidade futurista 2090 em movimento",
+"Plano aéreo cinematográfico de metrópole futurista.",
+"Criar cenário de abertura impactante.",
+"Runway, Kling, Veo, Sora ou Pika",
+V({clima:["Clima","entardecer roxo com chuva fina"],detalhe:["Detalhe-assinatura","jardins verticais iluminados em torres de vidro"]}),`
+[CENA]
+Metrópole de 2090 vista do alto. {{detalhe}}. Veículos aéreos silenciosos em trilhas de luz.
+
+[CÂMERA]
+Drone em descida lenta e contínua, inclinando de plano aéreo para a altura dos prédios, 8s.
+
+[LUZ E CLIMA]
+{{clima}}, reflexos nas superfícies molhadas, néons azul e magenta, névoa volumétrica.
+
+[ESTILO]
+Ficção científica realista e elegante, arquitetura orgânica, escala monumental, fotografia de cinema.
+
+[RESTRIÇÕES]
+Sem texto, sem logotipos, sem distorção de perspectiva, movimento estável.`,
+"Use como plano de abertura e corte para um close humano logo depois.",81,"2026-10-30");
+
+add("futuro","fu-holo-ui","Interface holográfica explicativa",
+"Cena com UI flutuante para vídeos de tecnologia.",
+"Explicar conceitos com visual de tecnologia avançada.",
+"Gerador de vídeo + editor (texto sobreposto no editor)",
+V({conceito:["Conceito explicado","como funciona uma rede neural"]}),`
+[CENA]
+Pessoa fictícia em ambiente escuro interage com painéis holográficos azuis flutuantes que representam {{conceito}}.
+
+[CÂMERA]
+Plano médio com leve órbita de 15° ao redor da pessoa, 6s.
+
+[VISUAL]
+Hologramas translúcidos, partículas, linhas de conexão pulsando, luz do holograma iluminando o rosto.
+
+[EDIÇÃO]
+Adicione os rótulos e textos explicativos no editor (geradores de vídeo erram texto).
+
+[RESTRIÇÕES]
+Sem texto gerado, mãos com 5 dedos, sem deformações.`,
+"Sobreponha textos e setas no editor; o gerador cuida só da atmosfera.",60,"2026-06-16");
+
+/* ---------- PUBLICIDADE ---------- */
+add("publi","pu-anuncio-aida","Anúncio em vídeo com estrutura AIDA",
+"Roteiro publicitário de 15/30s com variações para teste.",
+"Converter atenção em ação de forma honesta.",
+"Claude, ChatGPT ou Gemini",
+V({produto:["Produto","garrafa térmica que mantém gelado por 24h"],publico:["Público","quem treina ao ar livre"],diferencial:["Diferencial comprovado","tampa à prova de vazamento"]}),`
+[CONTEXTO]
+Você é redator publicitário de performance.
+
+[OBJETIVO]
+Anúncio de {{produto}} para {{publico}}.
+
+[ESTRUTURA AIDA]
+- Atenção (0–3s): situação real do público.
+- Interesse: problema que ele sente.
+- Desejo: produto em uso + {{diferencial}}.
+- Ação: CTA único e claro.
+
+[ENTREGUE]
+Versões de 15s e 30s, cada uma com 3 ganchos diferentes para teste A/B, texto de tela e locução.
+
+[RESTRIÇÕES]
+Somente benefícios verdadeiros e comprováveis. Sem urgência falsa. Respeitar regras de anúncios da plataforma.`,
+"Teste os ganchos separadamente com o mesmo corpo de vídeo para saber qual funciona.",93,"2026-11-03");
+
+add("publi","pu-produto-still","Foto de produto estilo campanha",
+"Imagem publicitária premium do produto.",
+"Gerar visual de campanha sem estúdio fotográfico.",
+"Midjourney, Leonardo, Ideogram ou editores com IA",
+V({produto:["Produto","perfume em frasco âmbar"],cenario:["Cenário","pedras vulcânicas e água"]}),`
+[SUJEITO]
+{{produto}} em destaque, centralizado, rótulo voltado para a câmera.
+
+[CENÁRIO]
+{{cenario}}, composição minimalista, espaço negativo à direita para texto.
+
+[LUZ]
+Luz de estúdio com softbox lateral, contraluz para destacar o contorno, reflexos controlados.
+
+[ESTILO]
+Fotografia publicitária premium, macro 100mm, f/8, cores ricas, 4K.
+
+[RESTRIÇÕES]
+Sem texto gerado. Não reproduzir marcas de terceiros. Se for o seu produto real, use foto de referência.`,
+"Para manter o produto fiel, use a foto real como referência de imagem.",70,"2026-09-08");
+
+/* ---------- NEGÓCIOS ---------- */
+add("negocios","ng-calendario-lancamento","Plano de conteúdo para lançamento",
+"Cronograma de 14 dias de aquecimento, lançamento e pós.",
+"Organizar conteúdo de um lançamento digital.",
+"Claude, ChatGPT ou Gemini",
+V({produto:["Produto","curso de edição no celular"],canais:["Canais","Instagram e TikTok"]}),`
+[TAREFA]
+Planejar 14 dias de conteúdo para lançar {{produto}} em {{canais}}.
+
+[FASES]
+Dias 1–6 aquecimento (problema e autoridade) · 7–9 abertura · 10–12 objeções e provas · 13–14 encerramento honesto.
+
+[PARA CADA DIA]
+Formato, tema, gancho, CTA, métrica a observar.
+
+[RESTRIÇÕES]
+Sem escassez falsa, depoimentos inventados ou promessas de renda.`,
+"Ajuste o calendário à sua capacidade real de produção.",67,"2026-08-12");
+
+add("negocios","ng-oferta","Página de oferta em linguagem clara",
+"Estrutura de texto de vendas transparente.",
+"Explicar uma oferta com clareza e sem exageros.",
+"Claude, ChatGPT ou Gemini",
+V({oferta:["Oferta","mentoria de 4 semanas para criadores"],preco:["Preço","R$ 497"]}),`
+[TAREFA]
+Escrever o texto de uma página para {{oferta}} ({{preco}}).
+
+[SEÇÕES]
+Título com benefício concreto · para quem é e para quem não é · o que inclui · como funciona · perguntas frequentes · garantia (se houver) · CTA.
+
+[REGRAS]
+Frases curtas, linguagem direta, nenhum resultado garantido, nenhum depoimento inventado (deixe [espaço para depoimento real]).`,
+"Substitua os espaços reservados apenas por depoimentos verdadeiros e autorizados.",55,"2026-05-12");
+
+/* ---------- EDUCATIVO ---------- */
+add("edu","ed-explica-3-niveis","Explique em 3 níveis",
+"O mesmo conceito explicado para criança, estudante e especialista.",
+"Criar conteúdo educativo envolvente e escalável.",
+"Claude, ChatGPT ou Gemini",
+V({conceito:["Conceito","inflação"]}),`
+[TAREFA]
+Roteiro de 45s explicando {{conceito}} em 3 níveis.
+
+[ESTRUTURA]
+- Gancho: "Explicando {{conceito}} em 3 níveis de dificuldade."
+- Nível 1 (criança de 8 anos): analogia do cotidiano.
+- Nível 2 (estudante): definição + exemplo real.
+- Nível 3 (especialista): nuance ou debate atual.
+- Fecho: pergunta "Qual nível você é?".
+
+[VISUAL]
+Indicador de nível na tela, troca de cenário/cor por nível.
+
+[RESTRIÇÕES]
+Precisão técnica; sinalizar pontos que precisam de fonte.`,
+"Formato fácil de repetir em série com conceitos do seu nicho.",82,"2026-09-27");
+
+add("edu","ed-mito-verdade","Mito ou verdade em sequência",
+"Quiz rápido que estimula comentários.",
+"Educar com participação ativa do público.",
+"Claude, ChatGPT ou Gemini",
+V({tema:["Tema","alimentação saudável"]}),`
+[TAREFA]
+5 afirmações sobre {{tema}}: misture mitos e verdades.
+
+[PARA CADA]
+Afirmação · 2s para o público pensar (contador na tela) · resposta · explicação em 1 frase · fonte sugerida.
+
+[REGRAS]
+Informação baseada em consenso científico. Para saúde, inclua aviso para procurar profissional.`,
+"Peça as fontes e confira cada uma antes de publicar.",63,"2026-07-19");
+
+/* ---------- ANIMAÇÃO ---------- */
+add("anim","an-explainer","Animação explicativa 2D",
+"Roteiro + direção de arte para motion graphics.",
+"Explicar um processo com animação simples e clara.",
+"Claude/ChatGPT + After Effects, Canva, CapCut ou geradores de vídeo",
+V({processo:["Processo","como um pagamento por Pix funciona"],estilo:["Estilo","flat, ícones arredondados, paleta azul e lilás"]}),`
+[TAREFA]
+Animação de 30–45s explicando {{processo}}.
+
+[ENTREGUE]
+1. Narração por cena.
+2. Storyboard textual: elementos, entrada/saída, movimento.
+3. Direção de arte: {{estilo}}, tipografia, espessura de linha.
+4. Timing de cada animação (ease-in-out, 300–600ms).
+5. Efeitos sonoros (whoosh, click, pop).
+
+[RESTRIÇÕES]
+Máximo 3 elementos em movimento por vez. Texto legível em celular.`,
+"Monte primeiro um animatic com as imagens estáticas e a narração.",59,"2026-06-28");
+
+add("anim","an-imagem-video","Imagem para vídeo (image-to-video)",
+"Anima uma imagem estática com movimento crível.",
+"Transformar uma foto ou arte em clipe curto.",
+"Runway, Kling, Veo, Pika (modo imagem para vídeo)",
+V({movimento:["Movimento desejado","cabelo e roupa ao vento, leve sorriso"],camera:["Câmera","push-in lento"]}),`
+[ENTRADA]
+Imagem enviada como primeiro quadro. Preservar identidade, composição e cores.
+
+[MOVIMENTO]
+{{movimento}}. Câmera: {{camera}}. Duração 4–6s.
+
+[FÍSICA]
+Movimentos sutis e contínuos, coerentes com a gravidade e o vento. Fundo com paralaxe leve.
+
+[RESTRIÇÕES]
+Sem mudanças no rosto, sem objetos novos, sem cortes, sem distorções.`,
+"Movimentos sutis geram resultados mais realistas. Peça um movimento por vez.",94,"2026-11-05");
+
+/* ---------- THUMBNAILS ---------- */
+add("thumb","th-youtube","Thumbnail de alto contraste",
+"Conceitos e prompt de imagem para miniatura clicável e honesta.",
+"Aumentar a taxa de clique sem clickbait enganoso.",
+"Claude/ChatGPT + gerador de imagens + Canva/Photoshop",
+V({video:["Tema do vídeo","testei editar vídeos só com IA por 7 dias"],emocao:["Emoção","surpresa"]}),`
+[TAREFA]
+3 conceitos de thumbnail para "{{video}}".
+
+[PARA CADA]
+- Ideia central em 1 frase.
+- Composição (regra dos terços, rosto à esquerda, objeto à direita).
+- Texto de até 4 palavras (complementa o título, não repete).
+- Paleta com 2 cores dominantes de alto contraste.
+- Prompt de imagem do fundo/elemento principal.
+
+[EMOÇÃO]
+{{emocao}}, expressão natural.
+
+[RESTRIÇÕES]
+Legível em 160×90 px. A promessa da imagem precisa existir no vídeo.`,
+"Teste a miniatura reduzida no celular antes de publicar.",79,"2026-10-12");
+
+add("thumb","th-capa-reels","Capa de Reels padronizada",
+"Sistema visual de capas para grade organizada.",
+"Criar identidade visual no feed.",
+"Canva, Figma ou gerador de imagens",
+V({perfil:["Perfil","nutricionista esportiva"],cores:["Cores","verde-limão e preto"]}),`
+[TAREFA]
+Criar sistema de capas para {{perfil}}.
+
+[ENTREGUE]
+Grade 3×3 de exemplos, área segura central (1080×1440 dentro de 1080×1920), tipografia, posição do título, cores {{cores}}, 3 variações por tipo de conteúdo (dica, receita, mito).
+
+[REGRAS]
+Título até 5 palavras, legível no recorte quadrado do perfil.`,
+"Salve como modelo no seu editor para manter consistência.",54,"2026-05-20");
+
+/* ---------- TENDÊNCIAS ---------- */
+add("trends","tr-radar","Radar semanal de tendências",
+"Rotina guiada para identificar oportunidades de conteúdo.",
+"Encontrar tendências relevantes para o seu nicho antes de saturarem.",
+"Claude, ChatGPT ou Gemini (com pesquisa web, se disponível)",
+V({nicho:["Nicho","tecnologia acessível"],observacoes:["O que você viu esta semana","[liste formatos, áudios e assuntos que você notou]"]}),`
+[TAREFA]
+A partir das minhas observações, monte um radar de tendências para {{nicho}}.
+
+[OBSERVAÇÕES]
+{{observacoes}}
+
+[ENTREGUE]
+1. Classificação: emergente, em alta, saturando.
+2. Por que cada uma funciona.
+3. Encaixe no meu nicho (forte/fraco).
+4. 3 ideias de vídeo para as melhores.
+5. O que evitar (riscos de imagem ou direitos autorais).
+
+[REGRAS]
+Não invente dados de alcance. Se a ferramenta não tiver acesso à internet, trabalhe só com minhas observações.`,
+"Sem pesquisa web ativa, a IA não sabe o que está em alta hoje: traga suas observações.",75,"2026-10-07");
+
+add("trends","tr-reacao","Formato de reação com valor próprio",
+"Estrutura para reagir a temas do momento acrescentando opinião.",
+"Participar de assuntos em alta com contribuição original.",
+"Claude, ChatGPT ou Gemini",
+V({assunto:["Assunto","nova atualização do algoritmo de uma rede social"]}),`
+[TAREFA]
+Roteiro de 45s comentando {{assunto}}.
+
+[ESTRUTURA]
+Contexto em 1 frase · o que muda na prática · minha opinião com argumento · o que o público deve fazer · pergunta final.
+
+[REGRAS]
+Não usar trechos longos de vídeos de terceiros. Citar a fonte da notícia. Separar fato de opinião.`,
+"Confirme a notícia em fonte oficial antes de gravar.",61,"2026-09-14");
+
+/* ---------- NOVAS CATEGORIAS ---------- */
+add("cortes","co-podcast","Cortes de podcast com contexto",
+"Identifica e roteiriza os melhores cortes de um episódio.",
+"Transformar 1 episódio longo em 5–10 vídeos curtos.",
+"Claude ou ChatGPT + CapCut/Premiere",
+V({transcricao:["Transcrição","[cole a transcrição com minutagem]"]}),`
+[TAREFA]
+Encontrar os 7 melhores cortes da transcrição.
+
+{{transcricao}}
+
+[PARA CADA CORTE]
+Minutagem início/fim · título · gancho de abertura (pode reordenar falas do mesmo trecho) · por que funciona · legenda.
+
+[CRITÉRIOS]
+Opinião forte, história completa, frase de efeito, conflito ou revelação. 20–60s cada.
+
+[REGRAS]
+Não tirar falas de contexto a ponto de mudar o sentido. Autorização dos convidados para uso dos cortes.`,
+"Use transcrições com minutagem (muitos editores geram automaticamente).",78,"2026-11-09");
+
+add("ugc","ug-review","Review honesto estilo UGC",
+"Roteiro de avaliação autêntica de produto.",
+"Gerar conteúdo confiável que ajuda na decisão de compra.",
+"Claude, ChatGPT ou Gemini",
+V({produto:["Produto","fone sem fio intermediário"],uso:["Tempo de uso","3 semanas"]}),`
+[TAREFA]
+Review de 45–60s de {{produto}} após {{uso}}.
+
+[ESTRUTURA]
+Primeira impressão · 2 pontos fortes com exemplo real · 1 ponto fraco honesto · para quem vale e para quem não vale · veredito.
+
+[REGRAS]
+Se for publi ou recebido de graça, declarar no início, conforme regras de publicidade. Nada de afirmações que você não testou.`,
+"Grave o produto em uso real; reviews encenados perdem credibilidade.",68,"2026-10-18");
+
+add("ecom","ec-descricao","Descrição de produto que vende com clareza",
+"Texto de produto para loja online e marketplace.",
+"Explicar benefícios e especificações de forma escaneável.",
+"Claude, ChatGPT ou Gemini",
+V({produto:["Produto","luminária de mesa LED com carregador sem fio"],specs:["Especificações","3 temperaturas de cor, 10W, USB-C"]}),`
+[TAREFA]
+Descrição de {{produto}}.
+
+[ENTREGUE]
+Título otimizado (até 60 caracteres) · 5 bullets de benefício com a especificação que o comprova · parágrafo de uso · ficha técnica ({{specs}}) · FAQ com 4 perguntas.
+
+[REGRAS]
+Só especificações reais. Linguagem clara. Sem superlativos sem prova.`,
+"Adapte o tamanho do título às regras de cada marketplace.",56,"2026-08-24");
+
+/* =========================================================
+   STUDIO — ferramentas que geram comandos prontos
+   ========================================================= */
+const STUDIO = [
+ // grupo, id, nome, foco, ferramentas, requisito externo, técnica
+ ["img","upscale","Aprimoramento de qualidade","Aumentar resolução e nitidez preservando detalhes reais","Upscalers por IA (ex.: Topaz, Magnific, Krea) ou recursos de editores","Requer ferramenta de upscale por IA","Upscale 2×–4×, redução de ruído moderada, nitidez em bordas e olhos, sem textura artificial, sem halos."],
+ ["img","restore","Restauração de imagens","Recuperar fotos danificadas ou antigas","Ferramentas de restauração por IA","Requer ferramenta de restauração","Remover riscos, manchas e dobras; recuperar rostos sem alterar expressão; colorização opcional fiel à época."],
+ ["img","cinelight","Iluminação cinematográfica","Reiluminar a cena com luz de cinema","Recursos de relight em editores com IA","Requer editor com reiluminação por IA","Key light lateral suave, contraluz quente, sombras com profundidade, atmosfera leve, contraste controlado."],
+ ["img","color","Correção de cores","Equilibrar cores e criar identidade","Lightroom, Photoshop, Snapseed ou editores com IA","Executado no seu editor","Balanço de branco neutro, recuperar altas luzes, pele natural, curva em S suave, saturação seletiva."],
+ ["img","bgswap","Troca de cenários","Substituir o fundo mantendo luz coerente","Preenchimento generativo em editores com IA","Requer editor com preenchimento generativo","Recorte preciso do sujeito, novo fundo com direção de luz e perspectiva compatíveis, sombra de contato realista."],
+ ["img","outfit","Modificação de roupas","Trocar a roupa mantendo corpo e pose","Editores com preenchimento generativo","Requer editor com preenchimento generativo","Manter rosto, corpo e pose; tecido com caimento e dobras naturais; iluminação igual à original. Use somente fotos suas ou autorizadas."],
+ ["img","hair","Ajustes naturais de cabelo","Corrigir volume, fios e cor do cabelo","Editores com IA","Requer editor com IA","Fios individuais naturais, volume coerente com o formato do rosto, cor uniforme com variação realista de tons."],
+ ["img","futurimg","Criação de imagens futuristas","Criar cenas e retratos sci-fi","Midjourney, Leonardo, Flux, Ideogram","Requer gerador de imagens","Arquitetura futurista, materiais translúcidos, néon azul e roxo, névoa volumétrica, fotorrealismo."],
+ ["img","portrait","Retratos profissionais","Foto de perfil profissional","Geradores/editores com referência de imagem","Requer ferramenta com referência de imagem","Busto, luz de estúdio suave, fundo neutro, roupa formal, identidade preservada, pele com textura real."],
+ ["vid","cineedit","Edição cinematográfica","Montagem com linguagem de cinema","Premiere, DaVinci Resolve, CapCut","Executado no seu editor","Ritmo por cenas, cortes no movimento, respiros visuais, proporção 2.39:1 opcional, grão sutil."],
+ ["vid","transitions","Transições profissionais","Transições que servem à narrativa","CapCut, Premiere, After Effects","Executado no seu editor","Match cut, whip pan, J-cut e L-cut de áudio, transições motivadas por movimento; evitar efeitos gratuitos."],
+ ["vid","vfx","Efeitos visuais","VFX discretos e convincentes","After Effects, CapCut, geradores de vídeo","Executado no editor ou gerador de vídeo","Partículas, light leaks, glitch pontual, rastreamento de movimento, composição com sombras."],
+ ["vid","sync","Sincronização de cenas","Cortes no ritmo da música","CapCut (batidas automáticas), Premiere","Executado no seu editor","Marcar batidas, cortes nos tempos fortes, impacto visual nos drops, respiros nas pausas da música."],
+ ["vid","camdir","Direção de câmera","Planejar planos e movimentos antes de gravar","Celular ou câmera + estabilizador","Gravação própria","Shot list com plano, lente, movimento, altura e duração; cobertura (geral, médio, detalhe) por cena."],
+ ["vid","grading","Color grading","Identidade de cor do vídeo","DaVinci Resolve, Premiere, CapCut","Executado no seu editor","Correção primária, grading por faixas tonais, proteção de pele, LUT como base, textura final."],
+ ["vid","captions","Legendas dinâmicas","Legendas que aumentam retenção","CapCut, Submagic, Premiere","Executado no seu editor","Até 3 palavras por vez, destaque de palavras-chave com cor, posição acima da interface da plataforma, emojis com moderação."],
+ ["vid","editscript","Roteiros de edição","Plano de edição a partir do bruto","Claude/ChatGPT + seu editor","Planejamento por IA de texto","Ordem de trechos, cortes, efeitos, legendas e som em tabela de timeline."],
+ ["vid","sfx","Efeitos sonoros","Sound design que dá impacto","Bibliotecas licenciadas (ex.: bibliotecas do próprio editor)","Use áudios licenciados","Whoosh em transições, impacto em revelações, ambiência de fundo, silêncio antes do clímax."],
+ ["vid","music","Sugestões de trilhas","Escolher trilha adequada ao clima","Bibliotecas da plataforma ou com licença","Use músicas licenciadas","Gênero, BPM, energia por trecho, pontos de corte, alternativas royalty-free."],
+ ["cont","short","Vídeos curtos","Roteiro vertical de alta retenção","Claude, ChatGPT ou Gemini","Gerado aqui ou em IA de texto","Gancho de 3s, blocos de 3–5s, virada a 70%, CTA integrado."],
+ ["cont","educ","Vídeos educativos","Explicar com clareza e precisão","Claude, ChatGPT ou Gemini","Gerado aqui ou em IA de texto","Problema, explicação em camadas, exemplo, recapitulação, pergunta final."],
+ ["cont","comm","Vídeos comerciais","Anúncio honesto e persuasivo","Claude, ChatGPT ou Gemini","Gerado aqui ou em IA de texto","AIDA, benefício comprovado, prova, CTA único, versões de 15s e 30s."],
+ ["cont","motiv","Vídeos motivacionais","Inspirar com concretude","Claude, ChatGPT ou Gemini","Gerado aqui ou em IA de texto","Micro-história, crescendo emocional, frase final curta, trilha que cresce."],
+ ["cont","story","Storytelling","Narrativa com início, meio e fim","Claude, ChatGPT ou Gemini","Gerado aqui ou em IA de texto","Começar pelo conflito, detalhes sensoriais, virada, resultado específico."],
+ ["cont","share","Conteúdos compartilháveis","Conteúdo que as pessoas enviam a amigos","Claude, ChatGPT ou Gemini","Gerado aqui ou em IA de texto","Identificação ('isso é muito você'), utilidade prática, humor situacional, surpresa."]
+];
+const SGROUP = {img:"Edição de imagens",vid:"Edição de vídeos",cont:"Criação de conteúdo"};
+
+/* =========================================================
+   AVATAR STUDIO — módulos
+   ========================================================= */
+const AVATAR = [
+ ["natural","Avatar humano natural","Imagem base crível para apresentador fictício","Rosto frontal, boca fechada, luz uniforme, textura real de pele, olhar na câmera, plano médio."],
+ ["lipsync","Sincronização labial","Fala clara para lip sync convincente","Frases de 8–15 palavras, pausas marcadas, áudio limpo sem música durante a fala, ritmo de 140–160 palavras por minuto."],
+ ["faces","Expressões faciais","Expressões coerentes com o texto","Neutro-simpático como base, sorriso leve em saudações, sobrancelhas sutis em perguntas, seriedade em dados importantes."],
+ ["head","Movimentos naturais da cabeça","Evitar cabeça estática ou exagerada","Inclinações de 3–5°, acenos leves em afirmações, micro-movimentos contínuos, sem giros bruscos."],
+ ["gestures","Gestos e linguagem corporal","Gestos que reforçam a mensagem","Mãos abertas ao apresentar, contagem nos dedos em listas, gesto inclusivo no CTA; no máximo 1 gesto por frase."],
+ ["host","Apresentador virtual","Formato de apresentador para canais e empresas","Layout avatar + painel de conteúdo, troca de cena a cada 8–12s, B-roll de apoio, identidade visual fixa."],
+ ["character","Personagem digital","Personagem estilizado com personalidade","Bíblia visual fixa, voz consistente, bordão, expressões exageradas apenas se o estilo for cartoon."],
+ ["pro","Vídeo com aparência profissional","Acabamento de estúdio","Fundo limpo ou cenário de marca, legendas, trilha baixa (-20 dB sob a voz), vinheta de abertura curta."],
+ ["emotion","Direção de expressões e emoções","Marcação emocional do roteiro","Emoção e intensidade (1–5) por frase, transições graduais, pausas dramáticas antes de revelações."]
+];
+
+/* =========================================================
+   VIRAL LAB — bancos de modelos (modo local)
+   ========================================================= */
+const LAB = {
+ titulos:[
+  "{t}: o que ninguém te explica no começo","Eu testei {t} por 7 dias — isso aconteceu","{n} erros sobre {t} que você provavelmente comete","Pare de fazer isso se você quer {t}","O jeito mais simples de entender {t}","{t} em 60 segundos (sem enrolação)","Por que {t} funciona para uns e não para outros","Antes de começar {t}, assista isto","O guia de {t} que eu queria ter tido","{t}: expectativa x realidade","Fiz {t} do jeito certo e do jeito errado","A verdade sobre {t} para {p}"],
+ ganchos:[
+  "Se você é {p}, esse erro em {t} está te custando caro.","Ninguém me avisou disso sobre {t}.","Eu quase desisti de {t} até descobrir isto.","Você está fazendo {t} do jeito difícil.","3 segundos para mudar como você vê {t}.","Isso aqui parece errado, mas é o segredo de {t}.","Pare. Antes de tentar {t}, veja isto.","O que {p} mais erra em {t}? Vou mostrar.","Fiz o teste: {t} com e sem esse detalhe.","Se eu começasse {t} hoje, faria só isso."],
+ ctas:[
+  "Salve para consultar quando for aplicar.","Comenta \"{k}\" que eu te mando a parte 2.","Manda para aquele amigo que vive falando de {t}.","Segue para o próximo episódio da série.","Qual dessas você já fez? Responde aqui.","Testa hoje e volta para contar o resultado.","Quer a versão completa? Está no link do perfil."],
+ ideias:[
+  "Tutorial rápido: {t} em 3 passos para {p}","Mito x verdade sobre {t}","Erro comum em {t} e como corrigir","Bastidores: meu processo real de {t}","Comparativo: duas formas de fazer {t}","Reagindo a dicas populares de {t}","Desafio de 7 dias de {t}","Perguntas que {p} fazem sobre {t}, respondidas","Antes e depois aplicando {t}","Ferramentas que uso para {t} (e por quê)","Dia na vida de quem trabalha com {t}","O que eu faria diferente em {t} se começasse hoje"],
+ estruturas:[
+  ["Problema → Agitação → Solução","Apresente a dor, mostre o custo de não resolver, entregue a solução prática."],
+  ["Jornada do herói compacta","Conflito no início, vida comum, chamado, falha, virada, resultado, lição."],
+  ["Antes → Depois → Ponte","Mostre o depois primeiro, volte ao antes, explique a ponte (o processo)."],
+  ["Lista com contagem regressiva","Itens do menos ao mais impactante; o melhor fica por último."],
+  ["Pergunta aberta","Comece com uma pergunta intrigante e só responda no final."],
+  ["Expectativa x realidade","Contraste humorado entre o que se imagina e o que acontece."],
+  ["Tutorial em loop","Passo a passo cujo final reconecta ao início para rever."]
+ ],
+ retencao:[
+  "Corte os primeiros 0,5–1s de silêncio ou respiração.","Mude algo na tela a cada 2–3s (zoom, ângulo, texto, B-roll).","Mostre o resultado final por 1s no início como promessa.","Coloque uma virada ou revelação perto de 70% da duração.","Use legendas com destaque de palavras-chave.","Remova frases que repetem o que já foi dito.","Termine logo após o payoff; finais longos derrubam a retenção.","Use perguntas retóricas para reabrir a curiosidade no meio.","Áudio limpo importa mais que imagem 4K.","Teste dois ganchos diferentes para o mesmo vídeo."]
+};
+
+const NEWS = [
+ ["2026-11-10","Auditor de Prompt: avalie qualquer prompt pelo padrão editorial IA VIRAL e receba a versão melhorada."],
+ ["2026-11-06","Plano de 7 dias: gere um calendário editorial completo a partir de um nicho e um objetivo."],
+ ["2026-11-02","Novas categorias na Central: Cortes de podcast, UGC e reviews, E-commerce."],
+ ["2026-10-28","Cinema Prompt Engine ganhou 9 estilos e prompt final por cena."],
+ ["2026-10-20","Avatar AI Studio com guia de uso ético de imagem e voz."]
+];
+</script>
+<script>
+/* =========================================================
+   IA VIRAL — APLICAÇÃO
+   ========================================================= */
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>[...el.querySelectorAll(s)];
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const pick = (a,i)=>a[((i%a.length)+a.length)%a.length];
+const uid = ()=>Math.random().toString(36).slice(2,9);
+const fill = (body,vals)=>body.replace(/\{\{(\w+)\}\}/g,(m,k)=>vals[k]??m);
+const fmtDate = d=>new Date(d).toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"});
+function hash(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+
+/* ---------- armazenamento local (somente este navegador) ---------- */
+const KEY="iaviral:v1";
+const Store={
+  d:{favs:[],history:[],saved:[],profile:{nome:"",nicho:"",plataforma:"TikTok",tom:"direto e enérgico",publico:""},prefs:{motion:true}},
+  load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);this.d={...this.d,...o,profile:{...this.d.profile,...(o.profile||{})},prefs:{...this.d.prefs,...(o.prefs||{})}}}}catch(e){}},
+  save(){try{localStorage.setItem(KEY,JSON.stringify(this.d))}catch(e){}},
+  isFav(id){return this.d.favs.includes(id)},
+  toggleFav(id){const f=this.d.favs;const i=f.indexOf(id);i>=0?f.splice(i,1):f.unshift(id);this.save();return i<0},
+  log(type,title){this.d.history.unshift({id:uid(),type,title,date:Date.now()});this.d.history=this.d.history.slice(0,60);this.save()},
+  keep(type,title,text){this.d.saved.unshift({id:uid(),type,title,text,date:Date.now()});this.d.saved=this.d.saved.slice(0,100);this.save()}
+};
+Store.load();
+
+/* ---------- IA: provedores ----------
+   1) ClaudeArtifactProvider: usa a capacidade "sample" quando a página roda dentro do Claude.
+   2) HttpProvider: em produção, aponte para sua rota de servidor (/api/generate) que guarda a chave
+      ANTHROPIC_API_KEY em variável de ambiente. Nunca coloque a chave no navegador.
+*/
+const AI={
+  sample:null, mode:"local", disabled:false,
+  async init(){
+    try{ if(window.claude && typeof window.claude.use==="function"){ this.sample = await window.claude.use("sample"); } }catch(e){ this.sample=null }
+    this.mode = this.sample ? "claude" : "local";
+    paintAIState(); refreshAIButtons();
+  },
+  available(){return !!this.sample && !this.disabled},
+  run(prompt,onText,signal){return this.sample(prompt,{onText,signal,cache:false})}
+};
+function paintAIState(){
+  const on=AI.available();
+  $("#aiDot").classList.toggle("on",on);
+  $("#aiText").innerHTML = on ? "<b style='color:var(--ink)'>IA conectada</b><br>Geração dinâmica com Claude ativa." : "<b style='color:var(--ink)'>Modo biblioteca</b><br>Geradores locais ativos. IA dinâmica disponível ao abrir no Claude.";
+}
+const AI_ERR={not_granted:"Você não autorizou o uso do Claude nesta página. Os geradores locais continuam funcionando.",sampling_disabled:"O Claude não está disponível para esta conta.",rate_limited:"Limite de uso atingido por agora. Tente novamente em alguns minutos.",session_expired:"Sua sessão expirou. Entre novamente no Claude.",refused:"O Claude não respondeu a este pedido. Reformule a ideia.",empty_completion:"A IA não gerou texto. Simplifique o pedido.",prompt_too_large:"O texto enviado é grande demais. Reduza o conteúdo."};
+function refreshAIButtons(){ $$("[data-ai]").forEach(b=>b.hidden=!AI.available()) }
+
+/* Liga um botão "com Claude" a uma área de saída com streaming e botão Parar */
+function bindAI(btn,getPrompt,outEl,opts={}){
+  if(!btn) return;
+  btn.hidden=!AI.available();
+  let ctl=null;
+  btn.addEventListener("click",async()=>{
+    if(ctl){ctl.abort();return}
+    const prompt=getPrompt(); if(!prompt) return;
+    ctl=new AbortController();
+    const label=btn.innerHTML;
+    btn.innerHTML='<span class="spin"></span> Parar';
+    outEl.innerHTML=`<div class="block"><div class="block-h"><span>Claude · resposta dinâmica</span><div class="row"><button class="btn sm" data-copy-ai disabled>Copiar</button><button class="btn sm" data-save-ai disabled>Salvar</button></div></div><pre class="ai-pre"><span class="muted">Pensando…</span></pre></div>`;
+    const pre=$(".ai-pre",outEl);
+    let final="";
+    try{
+      const r=await AI.run(prompt,({text})=>{pre.textContent=text;final=text},ctl.signal);
+      final=r.text; pre.textContent=final;
+      if(r.truncated) outEl.insertAdjacentHTML("beforeend",'<p class="note">Resposta cortada pelo limite de tamanho. Peça menos itens por vez.</p>');
+      Store.log("IA",opts.title||"Geração com Claude");
+    }catch(e){
+      if(e&&e.text){pre.textContent=e.text;final=e.text}else if(e?.code!=="cancelled"){pre.textContent=""}
+      if(e?.code==="refused"){pre.textContent="";final=""}
+      if(e?.code==="not_granted"||e?.code==="sampling_disabled"){AI.disabled=true;paintAIState();refreshAIButtons()}
+      if(e?.code!=="cancelled") outEl.insertAdjacentHTML("beforeend",`<p class="warnbox">${esc(AI_ERR[e?.code]||"Falha temporária de conexão com a IA. Tente de novo.")}</p>`);
+    }finally{
+      ctl=null; btn.innerHTML=label;
+      const c=$("[data-copy-ai]",outEl),s=$("[data-save-ai]",outEl);
+      if(c&&final){c.disabled=false;c.onclick=()=>copy(final,opts.title||"Resposta da IA")}
+      if(s&&final){s.disabled=false;s.onclick=()=>{Store.keep(opts.type||"IA",opts.title||"Resposta da IA",final);toast("Salvo em Criações")}}
+    }
+  });
+}
+
+/* ---------- feedback ---------- */
+let tt;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1900)}
+async function copy(text,title){
+  try{await navigator.clipboard.writeText(text);toast("Copiado!")}
+  catch(e){
+    const ta=document.createElement("textarea");ta.value=text;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand("copy")}catch(_){}
+    ta.remove(); toast(ok?"Copiado!":"Selecione o texto e copie manualmente");
+  }
+  if(title) Store.log("Cópia",title);
+}
+
+/* ---------- blocos de saída ---------- */
+function blocksHTML(blocks,full){
+  return `<div class="out">
+    ${blocks.map((b,i)=>`<div class="block"><div class="block-h"><span>${esc(b[0])}</span><button class="btn sm" data-cb="${i}">Copiar</button></div><pre>${esc(b[1])}</pre></div>`).join("")}
+  </div>`;
+}
+function bindBlocks(root,blocks,title,type,full){
+  $$("[data-cb]",root).forEach(b=>b.onclick=()=>copy(blocks[+b.dataset.cb][1],title));
+  const all=full||blocks.map(b=>`### ${b[0]}\n${b[1]}`).join("\n\n");
+  const ca=$("[data-copy-all]",root), sv=$("[data-save]",root);
+  if(ca) ca.onclick=()=>copy(all,title);
+  if(sv) sv.onclick=()=>{Store.keep(type,title,all);toast("Salvo em Criações")};
+}
+
+/* ---------- classificação de ferramentas ---------- */
+const TOOLKINDS=[["texto","IA de texto"],["imagem","Imagem"],["video","Geração de vídeo"],["avatar","Avatar / HeyGen"],["editor","Editores"]];
+function toolKind(t){t=norm(t);
+  if(/heygen|avatar/.test(t))return"avatar";
+  if(/runway|kling|veo|sora|pika/.test(t))return"video";
+  if(/midjourney|leonardo|ideogram|flux|upscal|restaura|editores com ia|referencia de imagem|imagens|canva|figma/.test(t))return"imagem";
+  if(/capcut|premiere|davinci|after effects|lightroom/.test(t))return"editor";
+  return"texto"}
+
+/* =========================================================
+   ROTEAMENTO
+   ========================================================= */
+const VIEWS={};
+const ROUTES=["inicio","prompts","master","cinema","studio","avatar","lab","agenda","auditor","painel"];
+let heroStop=null;
+function route(){
+  const r=(location.hash||"#inicio").slice(1);
+  const name=ROUTES.includes(r)?r:"inicio";
+  if(heroStop){heroStop();heroStop=null}
+  $$("[data-r]").forEach(a=>{if(a.dataset.r===name)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  closeMenu();
+  const app=$("#app");
+  app.innerHTML=`<section class="view" id="v-${name}">${VIEWS[name].html()}</section>`;
+  VIEWS[name].bind?.(app);
+  refreshAIButtons();
+  window.scrollTo({top:0});
+}
+window.addEventListener("hashchange",route);
+
+/* =========================================================
+   INÍCIO
+   ========================================================= */
+const FEATURES=[
+ ["prompts","i-lib","Central de Prompts",`${P.length} prompts-base com variáveis ajustáveis em ${CATS.length} categorias.`,""],
+ ["master","i-spark","Prompt Master IA","Descreva a ideia e receba um prompt profissional em blocos.","v"],
+ ["cinema","i-film","Cinema Prompt Engine","Roteiro, cenas, câmera, luz, som e prompt final por cena.",""],
+ ["studio","i-studio","IA Viral Studio",`${STUDIO.length} ferramentas de comando para imagem, vídeo e conteúdo.`,"v"],
+ ["avatar","i-avatar","Avatar AI Studio","Avatares naturais, lip sync, expressões e roteiros para HeyGen.",""],
+ ["lab","i-lab","Viral Lab","Títulos, ganchos, CTAs, hashtags e analisador de potencial.","v"],
+ ["agenda","i-cal","Plano de 7 dias","Calendário editorial completo a partir do seu nicho.",""],
+ ["auditor","i-check","Auditor de Prompt","Avalie qualquer prompt e receba a versão reestruturada.","v"]
+];
+VIEWS.inicio={
+ html(){
+  const top=[...P].sort((a,b)=>b.pop-a.pop).slice(0,6);
+  const ex=Master.build({ideia:"Quero editar um vídeo de Free Fire",objetivo:"Entreter e prender a atenção",plataforma:"TikTok",publico:"jogadores de 14 a 25 anos",estilo:"Dinâmico e energético",linguagem:"Descontraída",qualidade:"Profissional (1080p, 60fps)",duracao:"30 segundos",restricoes:""});
+  return `
+  <div class="hero">
+    <canvas id="heroCv" aria-hidden="true"></canvas>
+    <div class="hero-in">
+      <span class="slogan">SUA CRIATIVIDADE. PODER DE IA. RESULTADOS EXTRAORDINÁRIOS.</span>
+      <h1>TRANSFORME SUAS IDEIAS EM <em>CONTEÚDOS EXTRAORDINÁRIOS.</em></h1>
+      <p>Descubra prompts profissionais, crie vídeos incríveis, desenvolva personagens com IA e transforme sua criatividade em conteúdos preparados para conquistar a internet.</p>
+      <div class="row"><a class="btn primary" href="#studio">Explorar Ferramentas</a><a class="btn" href="#master">Criar Meu Primeiro Prompt</a></div>
+      <div class="stats">
+        <div><b>${P.length}</b><span>prompts-base</span></div>
+        <div><b>${CATS.length}</b><span>categorias</span></div>
+        <div><b>${STUDIO.length+AVATAR.length+10}</b><span>ferramentas</span></div>
+        <div><b>${AI.available()?"Claude":"Local"}</b><span>motor de geração</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-title"><h2>Tudo o que você precisa para criar</h2></div>
+  <div class="grid">${FEATURES.map(f=>`<a class="card feature" href="#${f[0]}"><span class="ficon ${f[4]}"><svg><use href="#${f[1]}"/></svg></span><h3>${f[2]}</h3><p>${esc(f[3])}</p></a>`).join("")}</div>
+
+  <div class="sec-title"><h2>Categorias de criação</h2><a href="#prompts" class="muted" style="font-size:13px">Ver todas</a></div>
+  <div class="scroller">${CATS.map(c=>`<button class="pill-btn" data-gocat="${c[0]}">${esc(c[1])}${NEWCATS.has(c[0])?' <span style="color:var(--volt)">novo</span>':""}</button>`).join("")}</div>
+
+  <div class="sec-title"><h2>Ferramentas populares</h2></div>
+  <div class="grid">${top.map(cardHTML).join("")}</div>
+
+  <div class="sec-title"><h2>Exemplo de resultado</h2><span class="muted" style="font-size:13px">Gerado pelo Prompt Master IA</span></div>
+  <div class="ex">
+    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+      <span class="eyebrow">Você escreve</span>
+      <p style="margin:0;font-size:20px;font-family:var(--f-display);font-weight:700">“Quero editar um vídeo de Free Fire.”</p>
+      <div class="chips"><span class="chip">TikTok</span><span class="chip">30 segundos</span><span class="chip">Dinâmico</span><span class="chip">14–25 anos</span></div>
+      <p class="muted" style="margin:0;font-size:13.5px">O IA VIRAL identifica a intenção (edição de gameplay), escolhe a ferramenta adequada e monta um prompt com papel, objetivo, direção, especificações técnicas, restrições e resultado esperado.</p>
+      <a class="btn" href="#master" style="align-self:flex-start">Testar com a minha ideia</a>
+    </div>
+    <div class="block"><div class="block-h"><span>Prompt gerado · trecho</span></div><pre>${esc(ex.full.split("\n").slice(0,22).join("\n"))}\n…</pre></div>
+  </div>
+
+  <div class="split">
+    <div class="panel"><div class="sec-title" style="margin-bottom:6px"><h2>Novidades</h2></div>
+      <div class="news">${NEWS.map(n=>`<div><time>${fmtDate(n[0]+"T12:00")}</time><span>${esc(n[1])}</span></div>`).join("")}</div>
+    </div>
+    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+      <span class="eyebrow">Sobre o IA VIRAL</span>
+      <h2 style="font-size:19px">Uma central de criação, com padrão editorial.</h2>
+      <p class="muted" style="margin:0">Todo prompt segue a mesma estrutura: contexto, objetivo, direção criativa, especificações, restrições e resultado esperado. Assim você sabe o que está pedindo e a IA sabe o que entregar.</p>
+      <p class="muted" style="margin:0">Não prometemos viralização. Pontuações são estimativas para orientar melhorias. Ferramentas externas são indicadas com clareza: o IA VIRAL gera o comando, e a execução acontece na ferramenta escolhida.</p>
+    </div>
+  </div>`;
+ },
+ bind(app){
+  bindCards(app);
+  $$("[data-gocat]",app).forEach(b=>b.onclick=()=>{Lib.cat=b.dataset.gocat;location.hash="#prompts"});
+  heroStop=startHero($("#heroCv"));
+ }
+};
+
+function startHero(cv){
+  if(!cv||!Store.d.prefs.motion||matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+  const ctx=cv.getContext("2d"); let w,h,raf,dpr=Math.min(2,devicePixelRatio||1);
+  const N=window.innerWidth<700?22:42; const pts=[];
+  function size(){w=cv.clientWidth;h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  size(); for(let i=0;i<N;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25});
+  function f(){ctx.clearRect(0,0,w,h);
+    for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1}
+    for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<130){ctx.strokeStyle=`rgba(110,140,255,${(1-d/130)*.35})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+    for(const p of pts){ctx.fillStyle="rgba(160,140,255,.8)";ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,6.3);ctx.fill()}
+    raf=requestAnimationFrame(f)}
+  f(); const ro=new ResizeObserver(size); ro.observe(cv);
+  return()=>{cancelAnimationFrame(raf);ro.disconnect()};
+}
+
+/* =========================================================
+   CENTRAL DE PROMPTS
+   ========================================================= */
+const Lib={q:"",cat:"all",tool:"all",sort:"pop",fav:false};
+function cardHTML(p){
+  const fav=Store.isFav(p.id);
+  return `<article class="card" data-pid="${p.id}">
+    <div class="chips"><span class="chip blue">${esc(CAT[p.cat])}</span>${NEWCATS.has(p.cat)?'<span class="chip violet">novo</span>':""}</div>
+    <h3>${esc(p.name)}</h3>
+    <p>${esc(p.desc)}</p>
+    <p style="font-size:12.5px"><b style="color:var(--ink)">Ferramenta:</b> ${esc(p.tool)}</p>
+    <div class="foot">
+      <button class="btn sm primary" data-act="copy">Copiar prompt</button>
+      <button class="btn sm" data-act="open">Personalizar</button>
+      <button class="btn sm ${fav?"fav-on":""}" data-act="fav" aria-pressed="${fav}" aria-label="Favoritar">${fav?"★":"☆"}</button>
+    </div>
+  </article>`;
+}
+function defaults(p){return Object.fromEntries(Object.entries(p.vars).map(([k,v])=>[k,v[1]]))}
+function bindCards(root){
+  $$("[data-pid]",root).forEach(c=>{
+    const p=P.find(x=>x.id===c.dataset.pid);
+    $("[data-act=copy]",c).onclick=()=>copy(fill(p.body,defaults(p)),p.name);
+    $("[data-act=open]",c).onclick=()=>openPrompt(p);
+    $("h3",c).style.cursor="pointer"; $("h3",c).onclick=()=>openPrompt(p);
+    const fb=$("[data-act=fav]",c);
+    fb.onclick=()=>{const on=Store.toggleFav(p.id);fb.textContent=on?"★":"☆";fb.classList.toggle("fav-on",on);fb.setAttribute("aria-pressed",on);toast(on?"Adicionado aos favoritos":"Removido dos favoritos")};
+  });
+}
+function filtered(){
+  const q=norm(Lib.q).split(/\s+/).filter(Boolean);
+  let list=P.filter(p=>(Lib.cat==="all"||p.cat===Lib.cat)&&(Lib.tool==="all"||toolKind(p.tool)===Lib.tool)&&(!Lib.fav||Store.isFav(p.id)));
+  if(q.length) list=list.filter(p=>{const hay=norm([p.name,p.desc,p.goal,p.tool,CAT[p.cat],p.body].join(" "));return q.every(w=>hay.includes(w))});
+  const s={pop:(a,b)=>b.pop-a.pop,new:(a,b)=>b.date.localeCompare(a.date),az:(a,b)=>a.name.localeCompare(b.name)}[Lib.sort];
+  return list.sort(s);
+}
+VIEWS.prompts={
+ html(){return `
+  <div class="head"><span class="eyebrow">Central de Prompts Profissionais</span><h1>Biblioteca de prompts</h1>
+  <p>${P.length} prompts-base, cada um com variáveis ajustáveis: troque tema, público, estilo e duração para gerar versões sob medida. Todos seguem o mesmo padrão editorial.</p></div>
+  <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+    <div class="form">
+      <label class="f span">Pesquisar<input class="in" id="lq" type="search" placeholder="Ex.: gancho, avatar, anúncio, Free Fire, thumbnail…" value="${esc(Lib.q)}"></label>
+      <label class="f">Ferramenta<select class="in" id="lt"><option value="all">Todas</option>${TOOLKINDS.map(t=>`<option value="${t[0]}" ${Lib.tool===t[0]?"selected":""}>${t[1]}</option>`).join("")}</select></label>
+      <label class="f">Ordenar por<select class="in" id="ls"><option value="pop">Popularidade</option><option value="new" ${Lib.sort==="new"?"selected":""}>Novidades</option><option value="az" ${Lib.sort==="az"?"selected":""}>A–Z</option></select></label>
+      <label class="f">Mostrar<select class="in" id="lf"><option value="0">Todos</option><option value="1" ${Lib.fav?"selected":""}>Somente favoritos</option></select></label>
+    </div>
+    <div class="scroller" id="lc"><button class="pill-btn" data-c="all" aria-pressed="${Lib.cat==="all"}">Todas</button>${CATS.map(c=>`<button class="pill-btn" data-c="${c[0]}" aria-pressed="${Lib.cat===c[0]}">${esc(c[1])}</button>`).join("")}</div>
+  </div>
+  <p class="muted" id="lcount" style="margin:0;font-size:13px"></p>
+  <div class="grid" id="lgrid"></div>`},
+ bind(app){
+  const draw=()=>{const l=filtered();$("#lcount").textContent=`${l.length} ${l.length===1?"prompt encontrado":"prompts encontrados"}`;
+    $("#lgrid").innerHTML=l.length?l.map(cardHTML).join(""):`<div class="empty" style="grid-column:1/-1">Nenhum prompt com esses filtros. Limpe a busca ou escolha outra categoria.</div>`;bindCards($("#lgrid"))};
+  $("#lq").oninput=e=>{Lib.q=e.target.value;draw()};
+  $("#lt").onchange=e=>{Lib.tool=e.target.value;draw()};
+  $("#ls").onchange=e=>{Lib.sort=e.target.value;draw()};
+  $("#lf").onchange=e=>{Lib.fav=e.target.value==="1";draw()};
+  $$("#lc [data-c]").forEach(b=>b.onclick=()=>{Lib.cat=b.dataset.c;$$("#lc [data-c]").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+  const sel=$(`#lc [data-c="${Lib.cat}"]`); sel&&sel.scrollIntoView({inline:"center",block:"nearest"});
+  draw();
+ }
+};
+
+/* ---------- modal ---------- */
+function modal(title,sub,body,onBind){
+  const L=$("#layer");
+  L.innerHTML=`<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal-h"><div style="display:flex;flex-direction:column;gap:6px;min-width:0">${sub||""}<h2 id="mt" style="font-size:19px">${esc(title)}</h2></div><button class="x" id="mx" aria-label="Fechar">×</button></div><div class="modal-b">${body}</div></div></div>`;
+  const close=()=>{L.innerHTML="";document.removeEventListener("keydown",k)};
+  const k=e=>{if(e.key==="Escape")close()};
+  document.addEventListener("keydown",k);
+  $("#mx").onclick=close; $("#ov").onclick=e=>{if(e.target.id==="ov")close()};
+  onBind&&onBind($("#ov"),close); refreshAIButtons(); setTimeout(()=>$("#mx").focus(),10);
+}
+function openPrompt(p){
+  const vals={...defaults(p)};
+  const prof=Store.d.profile;
+  if(prof.publico&&"publico" in vals) vals.publico=prof.publico;
+  const fav=Store.isFav(p.id);
+  modal(p.name,`<div class="chips"><span class="chip blue">${esc(CAT[p.cat])}</span><span class="chip">${esc(toolKind(p.tool)==="texto"?"IA de texto":TOOLKINDS.find(t=>t[0]===toolKind(p.tool))[1])}</span></div>`,`
+   <div class="meta"><div><b>Descrição</b>${esc(p.desc)}</div><div><b>Objetivo</b>${esc(p.goal)}</div><div><b>Ferramenta recomendada</b>${esc(p.tool)}</div></div>
+   <div><span class="eyebrow">Personalize as variáveis</span></div>
+   <div class="form">${Object.entries(p.vars).map(([k,v])=>`<label class="f ${String(vals[k]).length>40?"span":""}">${esc(v[0])}${String(vals[k]).length>60||/\[cole/.test(vals[k])?`<textarea class="in" data-v="${k}" id="pv-${k}">${esc(vals[k])}</textarea>`:`<input class="in" data-v="${k}" id="pv-${k}" value="${esc(vals[k])}">`}</label>`).join("")}</div>
+   <div class="block"><div class="block-h"><span>Prompt completo</span><span style="color:var(--muted);letter-spacing:0;text-transform:none;font-family:var(--f-body)">atualiza enquanto você digita</span></div><pre id="pp"></pre></div>
+   <p class="note"><b style="color:var(--ink)">Como usar:</b> ${esc(p.use)}</p>
+   <div class="row">
+     <button class="btn primary" id="pc">Copiar prompt</button>
+     <button class="btn" id="psv">Salvar em Criações</button>
+     <button class="btn ${fav?"fav-on":""}" id="pf">${fav?"★ Favorito":"☆ Favoritar"}</button>
+     <button class="btn ai" id="pai" data-ai hidden>Adaptar com Claude</button>
+   </div>
+   <div id="pout"></div>`,(root)=>{
+     const pre=$("#pp",root);
+     const upd=()=>pre.textContent=fill(p.body,vals);
+     $$("[data-v]",root).forEach(i=>i.oninput=()=>{vals[i.dataset.v]=i.value;upd()}); upd();
+     $("#pc",root).onclick=()=>copy(fill(p.body,vals),p.name);
+     $("#psv",root).onclick=()=>{Store.keep("Prompt",p.name,fill(p.body,vals));toast("Salvo em Criações")};
+     $("#pf",root).onclick=e=>{const on=Store.toggleFav(p.id);e.target.textContent=on?"★ Favorito":"☆ Favoritar";e.target.classList.toggle("fav-on",on);toast(on?"Adicionado aos favoritos":"Removido dos favoritos")};
+     bindAI($("#pai",root),()=>`Você é engenheiro de prompts sênior. Revise e adapte o prompt abaixo para que fique mais específico e eficaz, mantendo exatamente as seções em colchetes ([CONTEXTO], [OBJETIVO] etc.), sem instruções contraditórias e sem prometer resultados garantidos. Preencha lacunas com escolhas coerentes. Responda apenas com o prompt final em português, sem comentários.\n\nFerramenta de destino: ${p.tool}\n\nPROMPT:\n${fill(p.body,vals)}`,$("#pout",root),{title:p.name+" (adaptado)",type:"Prompt"});
+   });
+}
+
+/* =========================================================
+   PROMPT MASTER IA — motor local de interpretação
+   ========================================================= */
+const Master={
+ intents:[
+  ["edicao",/editar|edicao|edit|gameplay|free ?fire|minecraft|fortnite|valorant|corte|montagem|clipe|bruto/,"Edição de vídeo","Claude ou ChatGPT para o plano + CapCut, Premiere ou DaVinci Resolve para executar"],
+  ["avatar",/avatar|apresentador|clone|heygen|lip ?sync|sincroniz|humano/,"Avatar de IA","Gerador de imagem para o rosto base + HeyGen (ou similar) para fala e lip sync"],
+  ["img2vid",/imagem em (um )?video|foto em (um )?video|animar|image.?to.?video|dar vida/,"Imagem para vídeo","Runway, Kling, Veo ou Pika (modo imagem para vídeo)"],
+  ["anuncio",/anuncio|propaganda|publicidade|vender|venda|produto|campanha|marca/,"Anúncio","Claude ou ChatGPT para roteiro + gerador de vídeo ou gravação própria"],
+  ["imagem",/foto|imagem|retrato|thumbnail|capa|logo|ilustra|wallpaper|poster/,"Imagem","Midjourney, Leonardo, Flux, Ideogram ou editores com IA"],
+  ["videogen",/futurista|cinematograf|cinema|cena|cyberpunk|epico|trailer|drone/,"Geração de vídeo","Runway, Kling, Veo, Sora ou Pika"],
+  ["roteiro",/./,"Roteiro de vídeo","Claude, ChatGPT ou Gemini"]
+ ],
+ detect(ideia){const t=norm(ideia);return this.intents.find(i=>i[1].test(t))},
+ build(v){
+  const it=this.detect(v.ideia||"");
+  const [key,,label,tool]=it;
+  const fmt={TikTok:"vertical 9:16, 1080×1920",["Instagram Reels"]:"vertical 9:16, 1080×1920 (capa 4:5)",["YouTube Shorts"]:"vertical 9:16, 1080×1920",["YouTube (longo)"]:"horizontal 16:9, 1920×1080 ou 4K",Facebook:"vertical 9:16 ou quadrado 1:1",["LinkedIn"]:"quadrado 1:1 ou vertical 4:5",["Multiplataforma"]:"master 9:16 com área segura central para recortes 1:1 e 16:9"}[v.plataforma]||"vertical 9:16";
+  const tech={
+   edicao:`- Formato: ${fmt}, 30 ou 60 fps (60 fps para jogos).\n- Cortes rápidos (1–2,5s) nos momentos de ação; respiro de 0,5s antes de jogadas-chave.\n- Zoom de impacto (110–130%) e slow motion (50%) apenas nos picos.\n- Legendas dinâmicas com até 3 palavras por vez, destaque em cor nas palavras de emoção.\n- Sound design: efeitos de impacto em abates/viradas, música abaixando (-8 dB) nas falas.\n- Entregar timeline em tabela: Tempo | Trecho | Efeito | Texto na tela | Som.`,
+   avatar:`- Imagem base: rosto frontal, boca fechada, luz uniforme, plano médio, fundo simples.\n- Roteiro com frases de 8–15 palavras, pausas marcadas com [pausa].\n- Expressões: neutro-simpático como base; variações de intensidade 2–3 de 5.\n- Movimentos de cabeça sutis (3–5°), no máximo 1 gesto por frase.\n- Formato: ${fmt}. Áudio limpo, música a -20 dB sob a voz.`,
+   img2vid:`- Usar a imagem enviada como primeiro quadro; preservar identidade, cores e composição.\n- Duração 4–6s, um único movimento principal (ex.: vento nos cabelos, push-in lento).\n- Física coerente, sem objetos novos, sem cortes, sem distorção de rosto ou mãos.\n- Formato de saída: ${fmt}.`,
+   anuncio:`- Estrutura AIDA: atenção (0–3s), interesse, desejo (produto em uso), ação (CTA único).\n- Entregar versões de 15s e 30s + 3 ganchos para teste A/B.\n- Texto na tela em até 6 palavras por vez; produto visível nos primeiros 5s.\n- Formato: ${fmt}.`,
+   imagem:`- Composição: sujeito em destaque, regra dos terços, espaço negativo para texto se necessário.\n- Luz: direção definida (key light suave 45°), contraste controlado.\n- Lente e acabamento: 50–85mm, profundidade de campo rasa, alta resolução.\n- Proporção: ${/thumb|capa/.test(norm(v.ideia))?"16:9 (1280×720) legível em miniatura":fmt}.\n- Sem texto gerado na imagem (adicionar depois no editor).`,
+   videogen:`- Câmera: movimento único e contínuo (dolly, órbita ou drone), lente definida (24–50mm).\n- Luz motivada (fonte real na cena), atmosfera volumétrica discreta.\n- Duração por plano: 5–10s; descrever ação física de forma simples.\n- Formato: ${fmt}.\n- Sem texto, sem logotipos, sem deformações; física coerente.`,
+   roteiro:`- Formato: ${fmt}.\n- Gancho nos 3 primeiros segundos; blocos de 3–5s com uma ideia cada.\n- Virada ou revelação perto de 70% da duração.\n- Entregar em tabela: Tempo | Fala | Texto na tela | Visual | Corte.\n- Incluir 3 ganchos alternativos e legenda com 3–5 hashtags.`
+  }[key];
+  const role={edicao:"editor de vídeo profissional especializado em conteúdo curto e gameplay",avatar:"diretor de vídeos com avatares de IA, especialista em naturalidade e lip sync",img2vid:"diretor de fotografia especializado em animação de imagens por IA",anuncio:"redator publicitário e diretor de criação de performance",imagem:"diretor de arte e fotógrafo publicitário",videogen:"diretor de fotografia de cinema",roteiro:"roteirista especialista em vídeos curtos e retenção"}[key];
+  const restr=[
+   "Não prometa viralização nem resultados garantidos.",
+   "Evite instruções contraditórias e informações falsas.",
+   key==="avatar"?"Use somente rosto e voz próprios, fictícios ou licenciados; não imite pessoas reais.":"Use apenas músicas, imagens e marcas licenciadas ou próprias.",
+   ...(v.restricoes?v.restricoes.split(/\n|;/).map(s=>s.trim()).filter(Boolean):[])
+  ].map(s=>"- "+s).join("\n");
+  const blocks=[
+   ["Papel e contexto",`Você é ${role}. O pedido é: "${v.ideia}".\nTipo identificado: ${label}.`],
+   ["Objetivo",`${v.objetivo} com um conteúdo de ${v.duracao} para ${v.plataforma}.`],
+   ["Público e linguagem",`Público-alvo: ${v.publico||"defina o público principal"}.\nLinguagem: ${v.linguagem}. Português do Brasil, frases curtas e naturais.`],
+   ["Direção criativa",`Estilo visual: ${v.estilo}.\nQualidade desejada: ${v.qualidade}.\n- Abertura forte que mostre o melhor momento ou a promessa do conteúdo.\n- Ritmo coerente com o estilo ${norm(v.estilo).includes("calm")||norm(v.estilo).includes("minimal")?"(planos mais longos e respiros)":"(variação visual a cada 2–3s)"}.\n- Uma identidade visual consistente do início ao fim.`],
+   ["Especificações técnicas",tech],
+   ["Restrições",restr],
+   ["Resultado esperado",`Entregue o material completo, organizado em seções, pronto para ${key==="imagem"||key==="videogen"||key==="img2vid"?"colar na ferramenta de geração":"executar"}, com duração total compatível com ${v.duracao} e 2 variações: uma mais curta e uma mais ousada.`]
+  ];
+  const full=blocks.map(b=>`[${b[0].toUpperCase()}]\n${b[1]}`).join("\n\n");
+  return {blocks,full,tool,label};
+ }
+};
+const SEL=(id,label,opts,val)=>`<label class="f">${label}<select class="in" id="${id}">${opts.map(o=>`<option ${o===val?"selected":""}>${esc(o)}</option>`).join("")}</select></label>`;
+const PLATS=["TikTok","Instagram Reels","YouTube Shorts","YouTube (longo)","Facebook","LinkedIn","Multiplataforma"];
+VIEWS.master={
+ html(){const pr=Store.d.profile;return `
+  <div class="head"><span class="eyebrow">Gerador inteligente</span><h1>Prompt Master IA</h1><p>Diga o que você quer criar. O gerador identifica a intenção, escolhe a ferramenta certa e monta um prompt profissional em blocos prontos para copiar.</p></div>
+  <div class="split">
+    <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+      <label class="f">O que você quer criar?<textarea class="in" id="m-ideia" placeholder="Ex.: Quero transformar uma imagem em um vídeo">Quero criar um vídeo para viralizar no TikTok sobre receitas rápidas</textarea></label>
+      <div class="chips">${["Quero editar um vídeo de Free Fire","Quero criar um avatar humano extremamente natural","Quero fazer um vídeo futurista","Quero criar um anúncio profissional","Quero transformar uma imagem em um vídeo"].map(s=>`<button class="pill-btn" data-ex="${esc(s)}">${esc(s.replace("Quero ",""))}</button>`).join("")}</div>
+      <div class="form">
+        ${SEL("m-obj","Objetivo",["Entreter e prender a atenção","Educar e gerar salvamentos","Vender um produto ou serviço","Gerar autoridade","Inspirar e emocionar","Engajar comentários"],"Entreter e prender a atenção")}
+        ${SEL("m-plat","Plataforma",PLATS,pr.plataforma)}
+        <label class="f">Público-alvo<input class="in" id="m-pub" value="${esc(pr.publico||"jovens de 18 a 30 anos")}"></label>
+        ${SEL("m-est","Estilo visual",["Dinâmico e energético","Cinematográfico","Minimalista e limpo","Futurista / tecnológico","Documental e realista","Divertido e colorido","Calmo e estético"],"Dinâmico e energético")}
+        ${SEL("m-ling","Linguagem",["Descontraída","Profissional","Didática","Inspiradora","Humorística","Técnica"],"Descontraída")}
+        ${SEL("m-q","Qualidade",["Profissional (1080p, 60fps)","Cinema (4K, 24fps)","Rápida para celular (1080p, 30fps)"],"Profissional (1080p, 60fps)")}
+        ${SEL("m-dur","Duração",["15 segundos","30 segundos","45 segundos","60 segundos","3 minutos","8 a 10 minutos"],"30 segundos")}
+        <label class="f span">Restrições específicas (opcional)<input class="in" id="m-res" placeholder="Ex.: sem palavrões; mostrar o produto nos 5 primeiros segundos"></label>
+      </div>
+      <div class="row"><button class="btn primary" id="m-go">GERAR PROMPT PROFISSIONAL</button><button class="btn ai" id="m-ai" data-ai hidden>Gerar com Claude</button></div>
+      <p class="note">${AI.available()?"Geração local instantânea ou dinâmica com Claude.":"Geração local por modelos inteligentes. Ao abrir no Claude, a geração dinâmica com IA é ativada automaticamente."}</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <div id="m-head"></div>
+      <div id="m-out"></div>
+      <div id="m-ai-out"></div>
+    </div>
+  </div>`},
+ bind(app){
+  const read=()=>({ideia:$("#m-ideia").value.trim(),objetivo:$("#m-obj").value,plataforma:$("#m-plat").value,publico:$("#m-pub").value.trim(),estilo:$("#m-est").value,linguagem:$("#m-ling").value,qualidade:$("#m-q").value,duracao:$("#m-dur").value,restricoes:$("#m-res").value.trim()});
+  $$("[data-ex]",app).forEach(b=>b.onclick=()=>{$("#m-ideia").value=b.dataset.ex;go()});
+  const go=()=>{
+   const v=read(); if(!v.ideia){$("#m-out").innerHTML='<p class="warnbox">Descreva o que você quer criar para gerar o prompt.</p>';return}
+   const r=Master.build(v);
+   $("#m-head").innerHTML=`<div class="panel" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px"><div class="chips"><span class="chip blue">${esc(r.label)}</span><span class="chip">${esc(r.tool)}</span></div><div class="row"><button class="btn sm primary" data-copy-all>Copiar tudo</button><button class="btn sm" data-save>Salvar</button></div></div>`;
+   $("#m-out").innerHTML=blocksHTML(r.blocks);
+   bindBlocks($("#m-out"),r.blocks,"Prompt Master: "+v.ideia.slice(0,50),"Prompt");
+   bindBlocks($("#m-head"),r.blocks,"Prompt Master: "+v.ideia.slice(0,50),"Prompt",r.full);
+   Store.log("Gerador","Prompt Master: "+v.ideia.slice(0,50));
+  };
+  $("#m-go").onclick=go; go();
+  bindAI($("#m-ai"),()=>{const v=read();if(!v.ideia)return null;const r=Master.build(v);
+   return `Você é engenheiro de prompts sênior e diretor criativo de conteúdo digital. Escreva um prompt profissional e completo, em português do Brasil, para a ideia abaixo. Use exatamente estas seções em colchetes: [PAPEL E CONTEXTO], [OBJETIVO], [PÚBLICO E LINGUAGEM], [DIREÇÃO CRIATIVA], [ESPECIFICAÇÕES TÉCNICAS], [RESTRIÇÕES], [RESULTADO ESPERADO]. Seja específico (valores técnicos, tempos, enquadramentos), não use instruções contraditórias e não prometa viralização. No fim, adicione uma linha "Ferramenta recomendada:" e uma seção [COMO USAR] com 3 passos.\n\nIdeia: ${v.ideia}\nObjetivo: ${v.objetivo}\nPlataforma: ${v.plataforma}\nPúblico: ${v.publico}\nEstilo: ${v.estilo}\nLinguagem: ${v.linguagem}\nQualidade: ${v.qualidade}\nDuração: ${v.duracao}\nRestrições: ${v.restricoes||"nenhuma além das padrão"}\nTipo identificado: ${r.label}`},$("#m-ai-out"),{title:"Prompt Master (Claude)",type:"Prompt"});
+ }
+};
+
+/* =========================================================
+   CINEMA PROMPT ENGINE
+   ========================================================= */
+const STYLES={
+ "Cinematográfico":{cam:"dolly lento e steadicam, lentes 35mm e 50mm",luz:"luz motivada, contraluz quente e preenchimento frio",cor:"teal & orange contido, pretos ricos",trans:"cortes no movimento e match cuts",som:"ambiência rica, foley detalhado",musica:"orquestral minimalista, crescendo",grade:"contraste médio-alto, grão 35mm sutil"},
+ "Cyberpunk":{cam:"câmera na mão com leve balanço, lentes anamórficas 40mm",luz:"néon magenta e ciano, chuva refletindo luz",cor:"magenta, ciano e sombras azuladas",trans:"glitch pontual e whip pans",som:"chuva, zumbido elétrico, trânsito aéreo",musica:"synthwave escuro, graves pulsantes",grade:"pretos esmagados, halation nos néons"},
+ "Futurista":{cam:"movimentos limpos de drone e órbitas suaves, 24mm",luz:"luz fria difusa, faixas de LED",cor:"branco, azul elétrico e prata",trans:"dissolves geométricos e zoom through",som:"interfaces, whooshes suaves",musica:"eletrônica ambiente",grade:"contraste baixo, altas luzes limpas"},
+ "Realista":{cam:"câmera na altura dos olhos, 35mm, movimentos naturais",luz:"luz natural disponível",cor:"cores neutras e fiéis",trans:"cortes secos",som:"som direto e ambiente real",musica:"mínima ou nenhuma",grade:"correção neutra, pele natural"},
+ "Documentário":{cam:"câmera na mão observacional, zoom 24–70mm",luz:"luz natural, janelas",cor:"tons terrosos levemente dessaturados",trans:"cortes secos e J-cuts de entrevista",som:"entrevistas, ambiência",musica:"piano ou cordas discretas",grade:"contraste suave, grão leve"},
+ "Publicitário":{cam:"slider e macro, 50mm e 100mm macro",luz:"estúdio controlado, softbox e recortes",cor:"cores vivas da marca",trans:"transições rápidas sincronizadas ao beat",som:"impactos e whooshes limpos",musica:"pop moderno animado, 110–128 BPM",grade:"saturação alta controlada, brilho limpo"},
+ "Épico":{cam:"drones amplos, gruas, câmera lenta, 24mm",luz:"golden hour, raios de luz volumétricos",cor:"dourado e azul profundo",trans:"cortes em silêncio antes de impactos",som:"impactos graves, vento, coro",musica:"trailer orquestral com percussão",grade:"alto contraste, céu dramático"},
+ "Minimalista":{cam:"planos fixos simétricos, 50mm",luz:"luz suave e difusa",cor:"paleta de 2–3 tons neutros",trans:"fades curtos e cortes limpos",som:"silêncio e sons isolados",musica:"piano esparso",grade:"baixo contraste, muito espaço negativo"},
+ "Tecnológico":{cam:"macro em detalhes, sliders, órbitas, 35mm",luz:"recortes de luz em superfícies metálicas",cor:"azul elétrico, roxo e preto",trans:"zoom digital e wipes de interface",som:"bipes, data sounds, whooshes",musica:"eletrônica minimalista pulsante",grade:"contraste alto, brilhos especulares"}
+};
+const BEATS=[
+ ["Abertura / gancho","imagem mais impactante ou pergunta visual que prende a atenção"],
+ ["Estabelecimento","apresenta o lugar, o clima e o mundo da história"],
+ ["Apresentação","apresenta o protagonista ou o elemento central"],
+ ["Conflito","algo muda, surge um problema ou desejo"],
+ ["Escalada","ação aumenta, ritmo acelera"],
+ ["Clímax","momento de maior intensidade ou revelação"],
+ ["Resolução e fecho","conclusão visual, mensagem final e espaço para título/CTA"]
+];
+const SHOTS=["plano geral","plano médio","close-up","plano detalhe","plano aéreo","contra-plongée","plano sobre o ombro"];
+const MOVES=["dolly-in lento","travelling lateral","órbita de 90°","câmera fixa","push-in","tilt para cima","pull-back revelador"];
+const Cinema={
+ build(idea,style,dur,aspect){
+  const s=STYLES[style]; const secs=parseInt(dur); const n=secs<=15?3:secs<=30?5:7;
+  const idx=n===3?[0,5,6]:n===5?[0,2,3,5,6]:[0,1,2,3,4,5,6];
+  const per=Math.round(secs/n*10)/10; const h=hash(idea+style);
+  const scenes=idx.map((b,i)=>({n:i+1,beat:BEATS[b][0],fn:BEATS[b][1],shot:pick(SHOTS,h+i*3),move:pick(MOVES,h+i*5),t0:Math.round(i*per),t1:Math.round((i+1)*per)}));
+  const conceito=`Um vídeo ${style.toLowerCase()} de ${dur} sobre: ${idea}.\nPromessa: transmitir a ideia central em ${n} cenas, com identidade visual ${s.cor} e ritmo ${secs<=30?"acelerado":"progressivo"}. Formato ${aspect}.`;
+  const roteiro=scenes.map(c=>`CENA ${c.n} — ${c.beat.toUpperCase()} (${c.t0}s–${c.t1}s)\nAção: ${c.fn}, aplicada a "${idea}".\nNarração/texto (opcional): uma frase curta que reforce o momento.`).join("\n\n");
+  const divisao=scenes.map(c=>`${c.n}. ${c.beat} · ${c.t0}–${c.t1}s · ${c.shot}`).join("\n");
+  const visual=scenes.map(c=>`Cena ${c.n}: ${c.shot} mostrando ${c.fn}. Paleta ${s.cor}. Elementos do tema "${idea}" em destaque, composição pela regra dos terços.`).join("\n");
+  const camera=`Linguagem geral: ${s.cam}.\n`+scenes.map(c=>`Cena ${c.n}: ${c.shot}, ${c.move}.`).join("\n");
+  const luz=`${s.luz}.\nVariação: cenas iniciais com luz mais contida; clímax com maior contraste e brilho; fecho com luz suave.`;
+  const mov=scenes.map(c=>`Cena ${c.n}: ${c.move} sincronizado com a ação; movimento suave e contínuo, sem tremores.`).join("\n");
+  const trans=`${s.trans}.\n`+scenes.slice(0,-1).map(c=>`Cena ${c.n} → ${c.n+1}: ${c.n===scenes.length-1?"corte seco após 0,5s de silêncio":pick(["corte no movimento","match cut por forma","whip pan","J-cut de áudio","dissolve curto"],h+c.n)}.`).join("\n");
+  const sfx=`Base: ${s.som}.\nTrilha: ${s.musica}.\nPontos de impacto: início da cena ${scenes[Math.max(0,scenes.length-2)].n} (clímax) e corte final. Use áudios licenciados.`;
+  const edicao=`- Ritmo: média de ${(secs/n).toFixed(1)}s por cena; acelere no conflito/escalada.\n- Color grading: ${s.grade}.\n- Legendas: frases curtas, área segura central (${aspect}).\n- Mixagem: voz -6 dB, trilha -18 dB sob a voz, -10 dB sem voz.\n- Exportação: ${aspect==="16:9"?"1920×1080":aspect==="2.39:1"?"3840×1608 ou 1920×804":"1080×1920"}, H.264, ${style==="Épico"||style==="Cinematográfico"?"24":"30"} fps.`;
+  const finalP=scenes.map(c=>`[CENA ${c.n}] ${c.shot} de ${idea} — ${c.fn}. Câmera: ${c.move}, ${s.cam.split(",")[0]}. Luz: ${s.luz}. Cores: ${s.cor}. Estilo ${style.toLowerCase()}, ${s.grade}. Formato ${aspect}, ${Math.max(3,Math.round(per))}s. Sem texto, sem logotipos, sem deformações, física coerente.`).join("\n\n");
+  return [["1. Conceito do vídeo",conceito],["2. Roteiro completo",roteiro],["3. Divisão por cenas",divisao],["4. Descrição visual de cada cena",visual],["5. Direção de câmera",camera],["6. Iluminação",luz],["7. Movimentos",mov],["8. Transições",trans],["9. Efeitos sonoros e trilha",sfx],["10. Orientações de edição",edicao],["11. Prompt final para ferramenta de vídeo",finalP]];
+ }
+};
+VIEWS.cinema={
+ st:"Cinematográfico",
+ html(){return `
+  <div class="head"><span class="eyebrow">Gerador de roteiros cinematográficos</span><h1>Cinema Prompt Engine</h1><p>Informe uma ideia e receba conceito, roteiro, cenas, câmera, luz, movimentos, transições, som, edição e o prompt final de cada cena para ferramentas como Runway, Kling, Veo ou Sora.</p></div>
+  <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+    <label class="f">Sua ideia<textarea class="in" id="c-idea">um jovem programador descobre que sua IA começou a sonhar</textarea></label>
+    <div><span class="f" style="font-size:12.5px;font-weight:700;color:var(--muted)">Estilo</span><div class="scroller" id="c-st" style="margin-top:6px">${Object.keys(STYLES).map(s=>`<button class="pill-btn" data-s="${s}" aria-pressed="${s===this.st}">${s}</button>`).join("")}</div></div>
+    <div class="form">${SEL("c-dur","Duração",["15 segundos","30 segundos","60 segundos"],"30 segundos")}${SEL("c-asp","Formato",["9:16","16:9","2.39:1"],"9:16")}</div>
+    <div class="row"><button class="btn primary" id="c-go">Gerar roteiro cinematográfico</button><button class="btn ai" id="c-ai" data-ai hidden>Escrever com Claude</button><button class="btn" data-copy-all id="c-all">Copiar tudo</button><button class="btn" data-save id="c-sv">Salvar</button></div>
+  </div>
+  <div id="c-ai-out"></div>
+  <div id="c-out"></div>`},
+ bind(app){
+  const V=this;
+  $$("#c-st [data-s]").forEach(b=>b.onclick=()=>{V.st=b.dataset.s;$$("#c-st [data-s]").forEach(x=>x.setAttribute("aria-pressed",x===b));go()});
+  const go=()=>{const idea=$("#c-idea").value.trim();if(!idea){$("#c-out").innerHTML='<p class="warnbox">Escreva uma ideia para gerar o roteiro.</p>';return}
+   const blocks=Cinema.build(idea,V.st,$("#c-dur").value,$("#c-asp").value);
+   $("#c-out").innerHTML=blocksHTML(blocks); bindBlocks($("#c-out"),blocks,"Cinema: "+idea.slice(0,50),"Roteiro");
+   bindBlocks(app,blocks,"Cinema: "+idea.slice(0,50),"Roteiro"); Store.log("Gerador","Cinema: "+idea.slice(0,50));};
+  $("#c-go").onclick=go; go();
+  bindAI($("#c-ai"),()=>{const idea=$("#c-idea").value.trim();if(!idea)return null;
+   return `Você é diretor de cinema e roteirista de vídeos curtos. Crie um projeto de vídeo em estilo ${V.st}, duração ${$("#c-dur").value}, formato ${$("#c-asp").value}, para a ideia: "${idea}". Entregue em português, com estes títulos numerados: 1. Conceito do vídeo; 2. Roteiro completo (com narração); 3. Divisão por cenas com tempos; 4. Descrição visual de cada cena; 5. Direção de câmera; 6. Iluminação; 7. Movimentos; 8. Transições; 9. Efeitos sonoros e trilha; 10. Orientações de edição; 11. Prompt final para ferramenta de vídeo (um prompt por cena, autossuficiente, com câmera, lente, luz, cores e restrições: sem texto, sem logotipos, sem deformações). Personagens fictícios. Seja específico e visual.`},$("#c-ai-out"),{title:"Cinema (Claude)",type:"Roteiro"});
+ }
+};
+
+/* =========================================================
+   IA VIRAL STUDIO
+   ========================================================= */
+function studioCmd(t,v){
+  const [g,id,name,focus,tools,req,tech]=t;
+  const isImg=g==="img",isVid=g==="vid";
+  return `[FERRAMENTA] ${name}
+[OBJETIVO] ${focus}.
+[ENTRADA] ${v.desc}
+[RESULTADO DESEJADO] ${v.alvo}
+[INTENSIDADE] ${v.int} — ${v.int==="Sutil"?"mudanças discretas, aparência 100% natural":v.int==="Moderada"?"melhoria perceptível mantendo naturalidade":"transformação marcante, ainda crível"}.
+[DIRETRIZES TÉCNICAS]
+${tech.split(/[;,.]\s+/).filter(Boolean).map(s=>"- "+s.replace(/\.$/,"")).join("\n")}
+[FORMATO] ${v.fmt}${isVid?", 1080p ou superior":""}${isImg?", alta resolução":""}.
+[RESTRIÇÕES]
+- Preservar identidade de pessoas, sem alterar idade, etnia ou traços.
+- Sem texto gerado, sem marcas d'água, sem logotipos de terceiros.
+- Use apenas materiais próprios, licenciados ou autorizados.
+[ENTREGA] ${g==="cont"?"Roteiro em tabela (Tempo | Fala | Tela | Visual) + legenda + 3 ganchos alternativos.":isVid?"Passo a passo para executar no editor indicado, com valores de referência.":"Imagem final + uma variação alternativa."}`;
+}
+VIEWS.studio={
+ g:"img",
+ html(){return `
+  <div class="head"><span class="eyebrow">Estúdio de criação e edição</span><h1>IA Viral Studio</h1><p>Escolha a ferramenta, descreva seu material e receba o comando pronto para a IA ou o editor indicado.</p></div>
+  <p class="warnbox">O IA VIRAL não edita arquivos diretamente. Cada ferramenta gera o comando ou plano; a execução acontece na ferramenta externa indicada em cada card (ex.: gerador de imagem, editor de vídeo ou plataforma de avatar).</p>
+  <div class="scroller" id="s-g">${Object.entries(SGROUP).map(([k,l])=>`<button class="pill-btn" data-g="${k}" aria-pressed="${k===this.g}">${l}</button>`).join("")}</div>
+  <div class="grid" id="s-grid"></div>`},
+ bind(){
+  const V=this;
+  const draw=()=>{$("#s-grid").innerHTML=STUDIO.filter(t=>t[0]===V.g).map(t=>`<article class="card"><h3>${esc(t[2])}</h3><p>${esc(t[3])}.</p><p style="font-size:12.5px"><b style="color:var(--ink)">Recomendado:</b> ${esc(t[4])}</p><div class="foot"><span class="chip ${/Gerado aqui/.test(t[5])?"blue":"ext"}">${esc(t[5])}</span><button class="btn sm primary" data-st="${t[1]}" style="margin-left:auto">Gerar comando</button></div></article>`).join("");
+   $$("[data-st]").forEach(b=>b.onclick=()=>openStudio(STUDIO.find(t=>t[1]===b.dataset.st)))};
+  $$("#s-g [data-g]").forEach(b=>b.onclick=()=>{V.g=b.dataset.g;$$("#s-g [data-g]").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+  draw();
+ }
+};
+function openStudio(t){
+  const g=t[0];
+  const ph={img:["Descreva a imagem","retrato meu em ambiente interno, luz amarela fraca, celular"],vid:["Descreva o material","vlog de viagem de 4 minutos gravado no celular"],cont:["Tema do conteúdo","como economizar no mercado"]}[g];
+  const alvo={img:"aparência profissional e natural para usar no perfil",vid:"vídeo de 45s com ritmo dinâmico para Reels",cont:"vídeo curto para TikTok, público de 20 a 35 anos"}[g];
+  modal(t[2],`<div class="chips"><span class="chip blue">${SGROUP[g]}</span><span class="chip ${/Gerado aqui/.test(t[5])?"blue":"ext"}">${esc(t[5])}</span></div>`,`
+   <div class="meta"><div><b>Função</b>${esc(t[3])}</div><div><b>Ferramenta recomendada</b>${esc(t[4])}</div><div><b>Integração necessária</b>${esc(t[5])}</div></div>
+   <div class="form">
+     <label class="f span">${ph[0]}<textarea class="in" id="sd" style="min-height:70px">${esc(ph[1])}</textarea></label>
+     <label class="f span">Resultado desejado<input class="in" id="sa" value="${esc(alvo)}"></label>
+     ${SEL("si","Intensidade",["Sutil","Moderada","Forte"],"Moderada")}
+     ${SEL("sf","Formato",["Vertical 9:16","Quadrado 1:1","Retrato 4:5","Horizontal 16:9"],"Vertical 9:16")}
+   </div>
+   <div class="block"><div class="block-h"><span>Comando pronto</span><button class="btn sm" id="scp">Copiar</button></div><pre id="sp"></pre></div>
+   <div class="row"><button class="btn" id="ssv">Salvar em Criações</button><button class="btn ai" id="sai" data-ai hidden>Detalhar com Claude</button></div>
+   <div id="sout"></div>`,(root)=>{
+     const read=()=>({desc:$("#sd",root).value,alvo:$("#sa",root).value,int:$("#si",root).value,fmt:$("#sf",root).value});
+     const upd=()=>$("#sp",root).textContent=studioCmd(t,read());
+     $$("input,textarea,select",root).forEach(i=>i.oninput=i.onchange=upd); upd();
+     $("#scp",root).onclick=()=>copy($("#sp",root).textContent,t[2]);
+     $("#ssv",root).onclick=()=>{Store.keep("Studio",t[2],$("#sp",root).textContent);toast("Salvo em Criações")};
+     bindAI($("#sai",root),()=>`Você é especialista em ${SGROUP[g].toLowerCase()} com IA. Transforme o comando abaixo em instruções completas e específicas para a ferramenta recomendada (${t[4]}). Se for uma ferramenta de geração, entregue o prompt final otimizado (também em inglês, se a ferramenta costuma responder melhor). Se for um editor, entregue o passo a passo com valores de referência. Em português.\n\n${studioCmd(t,read())}`,$("#sout",root),{title:t[2]+" (Claude)",type:"Studio"});
+   });
+}
+
+/* =========================================================
+   AVATAR AI STUDIO
+   ========================================================= */
+function avatarCmd(m,v){
+  return `[MÓDULO] ${m[1]}
+[OBJETIVO] ${m[2]}.
+[AVATAR] ${v.av}
+[CONTEÚDO / FALA] ${v.fala}
+[PLATAFORMA] ${v.plat} · duração ${v.dur}
+[DIRETRIZES DE NATURALIDADE]
+${m[3].split(/,\s*/).map(s=>"- "+s.replace(/\.$/,"")).join("\n")}
+[CONSISTÊNCIA VISUAL]
+- Mesmo rosto, roupa, cabelo e iluminação em todas as cenas.
+- Fundo e enquadramento fixos por bloco; troque cenário somente entre blocos.
+[ROTEIRO PARA VOZ]
+- Frases de 8–15 palavras; números por extenso quando a pronúncia puder falhar.
+- Marque [pausa] onde quiser 0,5–1s de silêncio.
+[ÉTICA E AUTORIZAÇÃO]
+- Use somente imagem e voz próprias, de pessoa fictícia ou licenciadas pela plataforma.
+- Não imite pessoas reais sem consentimento por escrito; sinalize conteúdo com IA conforme as regras da plataforma.`;
+}
+VIEWS.avatar={
+ html(){const hp=P.filter(p=>p.cat==="heygen"||p.cat==="avatares");return `
+  <div class="head"><span class="eyebrow">Avatares e clones de IA</span><h1>Avatar AI Studio</h1><p>Prompts e roteiros para avatares naturais: rosto base, lip sync, expressões, cabeça, gestos e direção emocional. Compatível com HeyGen e plataformas similares.</p></div>
+  <div class="warnbox"><b>Uso responsável:</b> crie avatares com sua própria imagem e voz, com pessoas fictícias ou com material licenciado. Nunca use rosto ou voz de outra pessoa sem autorização por escrito, e não produza conteúdo que engane o público sobre quem está falando.</div>
+  <div class="sec-title"><h2>Módulos de direção</h2></div>
+  <div class="grid">${AVATAR.map(m=>`<article class="card"><h3>${esc(m[1])}</h3><p>${esc(m[2])}.</p><div class="foot"><span class="chip ext">Execução em plataforma de avatar</span><button class="btn sm primary" data-av="${m[0]}" style="margin-left:auto">Gerar direção</button></div></article>`).join("")}</div>
+  <div class="sec-title"><h2>Prompts para HeyGen e avatares</h2><a href="#prompts" id="av-all" class="muted" style="font-size:13px">Ver na Central</a></div>
+  <div class="grid">${hp.map(cardHTML).join("")}</div>`},
+ bind(app){
+  bindCards(app);
+  $("#av-all").onclick=()=>{Lib.cat="heygen"};
+  $$("[data-av]",app).forEach(b=>b.onclick=()=>{
+   const m=AVATAR.find(x=>x[0]===b.dataset.av);
+   modal(m[1],`<div class="chips"><span class="chip violet">Avatar AI Studio</span></div>`,`
+    <div class="form">
+     <label class="f span">Avatar<input class="in" id="aa" value="apresentadora fictícia de 30 anos, cabelo cacheado, blazer bege, escritório claro"></label>
+     <label class="f span">Fala ou tema<textarea class="in" id="af" style="min-height:70px">Apresentar em 3 passos como usar nosso aplicativo de agendamento.</textarea></label>
+     ${SEL("ap","Plataforma",["HeyGen","Outra plataforma de avatar"],"HeyGen")}
+     ${SEL("ad","Duração",["30 segundos","60 segundos","2 minutos"],"60 segundos")}
+    </div>
+    <div class="block"><div class="block-h"><span>Direção pronta</span><button class="btn sm" id="acp">Copiar</button></div><pre id="apre"></pre></div>
+    <div class="row"><button class="btn" id="asv">Salvar em Criações</button><button class="btn ai" id="aai" data-ai hidden>Escrever roteiro com Claude</button></div>
+    <div id="aout"></div>`,(root)=>{
+     const read=()=>({av:$("#aa",root).value,fala:$("#af",root).value,plat:$("#ap",root).value,dur:$("#ad",root).value});
+     const upd=()=>$("#apre",root).textContent=avatarCmd(m,read());
+     $$("input,textarea,select",root).forEach(i=>i.oninput=i.onchange=upd); upd();
+     $("#acp",root).onclick=()=>copy($("#apre",root).textContent,m[1]);
+     $("#asv",root).onclick=()=>{Store.keep("Avatar",m[1],$("#apre",root).textContent);toast("Salvo em Criações")};
+     bindAI($("#aai",root),()=>`Você é diretor de vídeos com avatares de IA. Com base na direção abaixo, escreva o roteiro final dividido em cenas para ${read().plat}, com: texto exato da fala (frases de 8–15 palavras, [pausa] marcadas), emoção e intensidade (1–5) por frase, gesto e direção do olhar, fundo/elemento visual por cena. Termine com checklist de naturalidade. Respeite as regras de ética. Em português.\n\n${avatarCmd(m,read())}`,$("#aout",root),{title:m[1]+" (Claude)",type:"Avatar"});
+    });
+  });
+ }
+};
+
+/* =========================================================
+   VIRAL LAB
+   ========================================================= */
+const LABTOOLS=[["titulos","Títulos"],["ganchos","Ganchos"],["roteiro","Roteiro curto"],["descricao","Descrição"],["ctas","Chamadas para ação"],["ideias","Ideias de vídeo"],["hashtags","Hashtags"],["estruturas","Storytelling"],["analisador","Analisador"],["retencao","Retenção"]];
+function labGen(tool,v){
+  const t=v.tema||"seu tema",p=v.publico||"seu público",h=hash(t+p+tool+(v.seed||0));
+  const sub=s=>s.replaceAll("{t}",t).replaceAll("{p}",p).replaceAll("{n}",String(3+h%3)).replaceAll("{k}",norm(t).split(" ").filter(w=>w.length>3)[0]?.toUpperCase()||"QUERO");
+  const rot=(arr,k)=>{const o=[...arr];for(let i=o.length-1;i>0;i--){const j=(h+i*7)%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o.slice(0,k)};
+  switch(tool){
+   case"titulos":return rot(LAB.titulos,8).map(sub).map((s,i)=>`${i+1}. ${s}`).join("\n");
+   case"ganchos":return rot(LAB.ganchos,7).map(sub).map((s,i)=>`${i+1}. ${s}`).join("\n");
+   case"ctas":return rot(LAB.ctas,5).map(sub).map((s,i)=>`${i+1}. ${s}`).join("\n");
+   case"ideias":return rot(LAB.ideias,8).map(sub).map((s,i)=>`${i+1}. ${s}`).join("\n");
+   case"retencao":return LAB.retencao.map((s,i)=>`${i+1}. ${s}`).join("\n");
+   case"estruturas":return LAB.estruturas.map(e=>`■ ${e[0]}\n  ${e[1]}\n  Aplicado a "${t}": ${e[0].startsWith("Problema")?`a dor de ${p} → o custo de ignorar → a solução prática`:e[0].startsWith("Antes")?`mostre o resultado de ${t}, volte ao início, revele o processo`:e[0].startsWith("Lista")?`5 pontos sobre ${t}, do menos ao mais importante`:e[0].startsWith("Pergunta")?`"Por que ${t} parece difícil para ${p}?"`:e[0].startsWith("Expectativa")?`o que ${p} imagina de ${t} x o que acontece`:e[0].startsWith("Tutorial")?`passo a passo de ${t} terminando na primeira frase`:`a sua história com ${t}`}`).join("\n\n");
+   case"hashtags":{const words=norm(t).replace(/[^a-z0-9 ]/g,"").split(" ").filter(w=>w.length>3);
+     const base=words.slice(0,4).map(w=>"#"+w); const combo=words.length>1?["#"+words.slice(0,2).join("")]:[];
+     const plat={TikTok:["#tiktokbrasil","#aprendanotiktok"],"Instagram Reels":["#reelsbrasil","#dicas"],"YouTube Shorts":["#shorts","#shortsbrasil"]}[v.plataforma]||["#dicas"];
+     return `Específicas do tema: ${[...base,...combo].join(" ")||"(adicione palavras ao tema)"}\nDo nicho/público: #${norm(p).replace(/[^a-z0-9]/g,"").slice(0,22)||"seunicho"}\nDa plataforma: ${plat.join(" ")}\n\nUse de 3 a 5 hashtags. Prefira as específicas: elas indicam o assunto do vídeo. Confira na busca da plataforma se cada hashtag tem conteúdo relacionado ao seu tema.`}
+   case"roteiro":{const g=sub(pick(LAB.ganchos,h));const c=sub(pick(LAB.ctas,h+3));
+     return `Tempo | Fala | Texto na tela | Visual\n0–3s | ${g} | ${t.toUpperCase().slice(0,30)} | close no rosto, corte rápido\n3–10s | Contexto: por que isso importa para ${p}. | "O problema" | B-roll do problema\n10–18s | Ponto 1: o passo mais simples para começar. | "1." | demonstração\n18–25s | Ponto 2: o erro que quase todo mundo comete. | "2. Erro comum" | antes x depois\n25–30s | Ponto 3 + virada: o detalhe que muda o resultado. | "3. O detalhe" | zoom de impacto\n30–35s | ${c} | CTA | rosto, gesto para baixo\n\nLegenda: ${sub(pick(LAB.titulos,h))} — conta aqui sua experiência.`}
+   case"descricao":return `${sub(pick(LAB.titulos,h+1))}\n\nNeste vídeo: o essencial sobre ${t} para ${p}, em poucos minutos e sem enrolação.\n\n✔ O que você vai ver:\n• o primeiro passo para começar\n• o erro mais comum (e como evitar)\n• um detalhe que melhora o resultado\n\n${sub(pick(LAB.ctas,h+2))}\n\n${labGen("hashtags",v).split("\n")[0].replace("Específicas do tema: ","")}`;
+  }
+}
+/* Analisador heurístico — avaliação estimada */
+function analyze(txt){
+  const clean=txt.trim(); const sents=clean.split(/(?<=[.!?…])\s+|\n+/).map(s=>s.trim()).filter(Boolean);
+  const words=norm(clean).match(/[a-z0-9]+/g)||[]; const W=words.length||1;
+  const lens=sents.map(s=>(norm(s).match(/[a-z0-9]+/g)||[]).length); const avg=lens.reduce((a,b)=>a+b,0)/(lens.length||1);
+  const first=norm(sents[0]||""); const last2=norm(sents.slice(-2).join(" "));
+  const clamp=x=>Math.max(0,Math.min(10,Math.round(x*10)/10));
+  const cliches=["voce nao vai acreditar","nesse video eu vou","fala galera","oi gente","acredite nos seus sonhos","ninguem fala sobre isso","o segredo que","mude sua vida","sem mais delongas"];
+  const nCl=cliches.filter(c=>norm(clean).includes(c)).length;
+  const ttr=new Set(words).size/W;
+  const s={};
+  s.clareza=clamp(10-Math.max(0,avg-12)*0.6-(sents.length<3?2:0));
+  s.originalidade=clamp(4+ttr*7-nCl*2);
+  let ini=5; const fw=(first.match(/[a-z0-9]+/g)||[]).length;
+  if(fw&&fw<=12)ini+=1.5; if(/\d/.test(first))ini+=1; if(/\?/.test(sents[0]||""))ini+=1; if(/\bvoce\b|\bseu\b|\bsua\b/.test(first))ini+=1; if(/pare|erro|nunca|ninguem|segredo|verdade|testei|antes|mas\b/.test(first))ini+=1; if(/^(oi|ola|e ai|fala|bom dia|boa noite|eai)/.test(first))ini-=3; if(fw>20)ini-=2;
+  s.inicio=clamp(ini);
+  const you=(norm(clean).match(/\bvoce|\bseu\b|\bsua\b|\bseus\b|\bsuas\b/g)||[]).length; const nums=(clean.match(/\d+/g)||[]).length;
+  s.interesse=clamp(4+Math.min(3,you*0.6)+Math.min(2,nums*0.5)+(/\?/.test(clean)?1:0));
+  const varc=lens.length>1?Math.sqrt(lens.reduce((a,b)=>a+(b-avg)**2,0)/lens.length):0;
+  s.ritmo=clamp(5+Math.min(2.5,varc*0.4)+(avg<=14?2:0)-(avg>22?3:0)-(sents.length<4?1.5:0));
+  const shareW=(norm(clean).match(/dica|erro|amigo|marca alguem|manda pra|salva|ninguem|quando voce|todo mundo|engracad|surpreend|descobri|incrivel|truque/g)||[]).length;
+  s.compart=clamp(4+Math.min(4,shareW*1.2)+(nums?1:0));
+  const ctaN=(last2.match(/comenta|comente|salva|salve|segue|siga|compartilha|compartilhe|manda|envie|link|inscreva|curte|clique/g)||[]).length;
+  s.cta=clamp(ctaN===0?2:ctaN<=2?9:6);
+  const labels={clareza:"Clareza da ideia",originalidade:"Originalidade",inicio:"Força do início",interesse:"Interesse do público",ritmo:"Ritmo do conteúdo",compart:"Potencial de compartilhamento",cta:"Clareza da chamada para ação"};
+  const tips={clareza:"Encurte frases para até 12–14 palavras e mantenha uma ideia por frase.",originalidade:nCl?"Troque expressões batidas por uma afirmação específica do seu caso.":"Adicione um exemplo pessoal ou dado concreto que só você tem.",inicio:"Comece com resultado, contradição ou pergunta direta em até 12 palavras; evite saudações.",interesse:"Fale com o público (\"você\") e use números concretos.",ritmo:"Alterne frases curtas e médias; corte repetições.",compart:"Inclua algo útil para enviar a alguém, uma surpresa ou situação de identificação.",cta:ctaN===0?"Termine com um único pedido claro (comentar, salvar ou seguir).":ctaN>2?"Use apenas um ou dois pedidos; muitos CTAs dividem a atenção.":"CTA claro. Mantenha-o ligado ao conteúdo."};
+  const total=Math.round(Object.values(s).reduce((a,b)=>a+b,0)/7*10);
+  return {s,labels,tips,total,stats:{palavras:W,frases:sents.length,media:avg.toFixed(1)}};
+}
+VIEWS.lab={
+ tool:"titulos",seed:0,
+ html(){const pr=Store.d.profile;return `
+  <div class="head"><span class="eyebrow">Laboratório de crescimento</span><h1>Viral Lab</h1><p>Ferramentas de estratégia para títulos, ganchos, roteiros, descrições, CTAs, ideias, hashtags e estruturas narrativas, além de um analisador do potencial do seu conteúdo.</p></div>
+  <div class="scroller" id="l-t">${LABTOOLS.map(t=>`<button class="pill-btn" data-t="${t[0]}" aria-pressed="${t[0]===this.tool}">${t[1]}</button>`).join("")}</div>
+  <div id="l-body"></div>`},
+ bind(){
+  const V=this, pr=Store.d.profile;
+  const draw=()=>{
+   if(V.tool==="analisador"){
+    $("#l-body").innerHTML=`<div class="split"><div class="panel" style="display:flex;flex-direction:column;gap:12px">
+      <label class="f">Cole seu roteiro ou legenda<textarea class="in" id="an-t" style="min-height:220px">Você está editando seus vídeos do jeito difícil. Testei 3 apps durante 7 dias. O primeiro travou no meio da exportação. O segundo era rápido, mas a legenda saía errada. O terceiro resolveu os dois problemas em 2 minutos. O detalhe que mudou tudo foi ativar a legenda automática antes de cortar. Salva esse vídeo e comenta qual app você usa.</textarea></label>
+      <div class="row"><button class="btn primary" id="an-go">Analisar conteúdo</button><button class="btn ai" id="an-ai" data-ai hidden>Análise detalhada com Claude</button></div>
+      <p class="note">A pontuação é uma <b style="color:var(--ink)">avaliação estimada</b> baseada em boas práticas de roteiro (tamanho das frases, abertura, ritmo, CTA). Ela não é uma previsão do algoritmo nem garantia de viralização.</p>
+    </div><div id="an-out" style="display:flex;flex-direction:column;gap:12px;min-width:0"></div></div><div id="an-ai-out"></div>`;
+    const go=()=>{const txt=$("#an-t").value;if(txt.trim().split(/\s+/).length<8){$("#an-out").innerHTML='<p class="warnbox">Cole pelo menos algumas frases (mín. 8 palavras) para analisar.</p>';return}
+     const r=analyze(txt);
+     $("#an-out").innerHTML=`<div class="panel" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div><div class="big-score">${r.total}</div><span class="muted" style="font-size:12px">de 100 · estimativa</span></div><div class="muted" style="font-size:13px">${r.stats.palavras} palavras · ${r.stats.frases} frases · média de ${r.stats.media} palavras por frase</div></div>
+      <div class="panel" style="display:flex;flex-direction:column;gap:12px">${Object.keys(r.s).map(k=>`<div class="meter"><span>${r.labels[k]}</span><div class="bar"><i style="width:${r.s[k]*10}%"></i></div><b>${r.s[k].toFixed(1)}</b></div>`).join("")}</div>
+      <div class="panel"><span class="eyebrow">Como melhorar</span><ul style="margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px">${Object.entries(r.s).sort((a,b)=>a[1]-b[1]).slice(0,4).map(([k])=>`<li><b>${r.labels[k]}:</b> <span class="muted">${esc(r.tips[k])}</span></li>`).join("")}</ul></div>`;
+     Store.log("Viral Lab","Análise de conteúdo");};
+    $("#an-go").onclick=go; go();
+    bindAI($("#an-ai"),()=>`Você é editor de conteúdo para vídeos curtos. Avalie o roteiro abaixo de 0 a 10 em: clareza da ideia, originalidade, força do início, interesse do público, ritmo, potencial de compartilhamento e clareza da chamada para ação. Para cada critério, justifique em 1 frase citando trechos. Depois entregue a versão reescrita e 3 ganchos alternativos. Deixe explícito que as notas são estimativas e não previsões do algoritmo. Em português.\n\nROTEIRO:\n${$("#an-t").value.slice(0,6000)}`,$("#an-ai-out"),{title:"Análise (Claude)",type:"Viral Lab"});
+    refreshAIButtons(); return;
+   }
+   const label=LABTOOLS.find(t=>t[0]===V.tool)[1];
+   $("#l-body").innerHTML=`<div class="split"><div class="panel" style="display:flex;flex-direction:column;gap:14px">
+     <div class="form"><label class="f span">Tema<input class="in" id="lb-t" value="${esc(pr.nicho?("dicas de "+pr.nicho):"edição de vídeo no celular")}"></label><label class="f">Público<input class="in" id="lb-p" value="${esc(pr.publico||"criadores iniciantes")}"></label>${SEL("lb-pl","Plataforma",PLATS.slice(0,5),pr.plataforma)}</div>
+     <div class="row"><button class="btn primary" id="lb-go">Gerar ${label.toLowerCase()}</button><button class="btn" id="lb-more">Outras opções</button><button class="btn ai" id="lb-ai" data-ai hidden>Gerar com Claude</button></div>
+   </div><div style="display:flex;flex-direction:column;gap:12px;min-width:0"><div class="block"><div class="block-h"><span>${label}</span><div class="row"><button class="btn sm" id="lb-cp">Copiar</button><button class="btn sm" id="lb-sv">Salvar</button></div></div><pre id="lb-out"></pre></div><div id="lb-ai-out"></div></div></div>`;
+   const read=()=>({tema:$("#lb-t").value.trim(),publico:$("#lb-p").value.trim(),plataforma:$("#lb-pl").value,seed:V.seed});
+   const go=()=>{$("#lb-out").textContent=labGen(V.tool,read());};
+   $("#lb-go").onclick=()=>{go();Store.log("Viral Lab",label+": "+read().tema)};
+   $("#lb-more").onclick=()=>{V.seed++;go()};
+   $$("#lb-t,#lb-p,#lb-pl").forEach(i=>i.onchange=go);
+   $("#lb-cp").onclick=()=>copy($("#lb-out").textContent,label);
+   $("#lb-sv").onclick=()=>{Store.keep("Viral Lab",label+": "+read().tema,$("#lb-out").textContent);toast("Salvo em Criações")};
+   go();
+   bindAI($("#lb-ai"),()=>{const v=read();return `Você é estrategista de conteúdo para ${v.plataforma}. Gere ${{titulos:"10 títulos chamativos e honestos (até 60 caracteres)",ganchos:"10 ganchos para os 3 primeiros segundos, variados (pergunta, contradição, resultado, erro)",roteiro:"um roteiro curto de 30–45s em tabela (Tempo | Fala | Texto na tela | Visual) com gancho, 3 pontos, virada e CTA",descricao:"uma descrição/legenda pronta com gancho, resumo, CTA e 3–5 hashtags",ctas:"8 chamadas para ação naturais e específicas ao tema",ideias:"12 ideias de vídeo com formato e gancho para cada",hashtags:"uma seleção de 5–8 hashtags relevantes divididas em específicas, de nicho e amplas, com observação para conferir na plataforma",estruturas:"5 estruturas de storytelling aplicadas ao tema, com o roteiro-esqueleto de cada",retencao:"10 sugestões concretas para melhorar a retenção de vídeos sobre este tema"}[V.tool]} sobre "${v.tema}" para ${v.publico}. Sem clickbait enganoso e sem prometer viralização. Em português do Brasil.`},$("#lb-ai-out"),{title:label+" (Claude)",type:"Viral Lab"});
+   refreshAIButtons();
+  };
+  $$("#l-t [data-t]").forEach(b=>b.onclick=()=>{V.tool=b.dataset.t;$$("#l-t [data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+  draw();
+ }
+};
+
+/* =========================================================
+   PLANO DE 7 DIAS (novo)
+   ========================================================= */
+const PILLARS={"Crescer seguidores":["Tendência adaptada","Tutorial rápido","Bastidores","Mito ou verdade","Série EP1","Reação com opinião","Storytelling pessoal"],"Vender um produto":["Problema do público","Demonstração do produto","Bastidores da produção","Objeção respondida","Review/UGC honesto","Comparativo","Oferta clara"],"Gerar autoridade":["Explicação em 3 níveis","Erro comum","Estudo de caso","Opinião sobre notícia","Tutorial avançado","Perguntas do público","Lições aprendidas"],"Construir comunidade":["Pergunta aberta","Desafio de 7 dias","Bastidores","Resposta a comentário","Enquete em vídeo","História do público (autorizada)","Live/recap"]};
+VIEWS.agenda={
+ html(){const pr=Store.d.profile;return `
+  <div class="head"><span class="eyebrow">Novo · produtividade</span><h1>Plano de 7 dias</h1><p>Um calendário editorial completo: formato, pilar, ideia, gancho e CTA para cada dia, pensado para variar formatos sem perder o foco.</p></div>
+  <div class="panel"><div class="form">
+    <label class="f">Nicho<input class="in" id="ag-n" value="${esc(pr.nicho||"culinária prática")}"></label>
+    <label class="f">Público<input class="in" id="ag-p" value="${esc(pr.publico||"quem trabalha fora e tem pouco tempo")}"></label>
+    ${SEL("ag-o","Objetivo da semana",Object.keys(PILLARS),"Crescer seguidores")}
+    ${SEL("ag-pl","Plataforma",PLATS.slice(0,5),pr.plataforma)}
+  </div><div class="row" style="margin-top:14px"><button class="btn primary" id="ag-go">Gerar plano</button><button class="btn" data-copy-all>Copiar plano</button><button class="btn" data-save>Salvar</button><button class="btn ai" id="ag-ai" data-ai hidden>Planejar com Claude</button></div></div>
+  <div style="overflow-x:auto;border:1px solid var(--line);border-radius:14px"><table id="ag-tb" style="width:100%;border-collapse:collapse;font-size:13.5px;min-width:720px"></table></div>
+  <div id="ag-ai-out"></div>`},
+ bind(app){
+  const days=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+  let rows=[];
+  const go=()=>{
+   const n=$("#ag-n").value.trim()||"seu nicho",p=$("#ag-p").value.trim()||"seu público",o=$("#ag-o").value,pl=$("#ag-pl").value,h=hash(n+o);
+   const fmts=["Vídeo curto 15–30s","Vídeo 30–60s","Carrossel ou vídeo com texto","Vídeo curto 15–30s","Vídeo 45–60s","Vídeo curto + Stories","Vídeo de revisão da semana"];
+   rows=PILLARS[o].map((pil,i)=>{const v={tema:n,publico:p};return [days[i],fmts[i],pil,`${pil}: ${pick(LAB.ideias,h+i).replaceAll("{t}",n).replaceAll("{p}",p)}`,pick(LAB.ganchos,h+i*2).replaceAll("{t}",n).replaceAll("{p}",p),pick(LAB.ctas,h+i).replaceAll("{t}",n).replaceAll("{k}","QUERO")]});
+   $("#ag-tb").innerHTML=`<thead><tr>${["Dia","Formato","Pilar","Ideia","Gancho","CTA"].map(x=>`<th style="text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:var(--panel-2)">${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,j)=>`<td style="padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;${j===0?"font-weight:700":j>2?"color:#c9cfee":""}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+   const txt=`Plano de 7 dias — ${n} (${o}, ${pl})\n\n`+rows.map(r=>`${r[0]} · ${r[1]} · ${r[2]}\nIdeia: ${r[3]}\nGancho: ${r[4]}\nCTA: ${r[5]}`).join("\n\n");
+   bindBlocks(app,[],"Plano de 7 dias: "+n,"Plano",txt);
+  };
+  $("#ag-go").onclick=()=>{go();Store.log("Gerador","Plano de 7 dias")}; go();
+  bindAI($("#ag-ai"),()=>`Você é estrategista de conteúdo. Crie um plano de 7 dias para ${$("#ag-pl").value}, nicho "${$("#ag-n").value}", público "${$("#ag-p").value}", objetivo "${$("#ag-o").value}". Para cada dia: formato, pilar, ideia específica, gancho dos 3 primeiros segundos, roteiro em 4 tópicos, CTA e métrica a observar. Varie formatos, seja realista com a produção e não prometa viralização. Em português, em formato de lista por dia.`,$("#ag-ai-out"),{title:"Plano de 7 dias (Claude)",type:"Plano"});
+ }
+};
+
+/* =========================================================
+   AUDITOR DE PROMPT (novo)
+   ========================================================= */
+function audit(t){
+  const n=norm(t);
+  const checks=[
+   ["Papel ou contexto definido",/voce e|atue como|aja como|contexto|papel/.test(n),"Comece dizendo quem a IA deve ser (ex.: \"Você é roteirista de vídeos curtos\")."],
+   ["Objetivo claro",/objetivo|quero|crie|gere|escreva|faca|produza|transforme/.test(n),"Diga exatamente o que deve ser produzido."],
+   ["Público-alvo",/publico|audiencia|para quem|seguidores|clientes|anos/.test(n),"Informe para quem é o conteúdo."],
+   ["Plataforma ou ferramenta",/tiktok|instagram|reels|youtube|shorts|facebook|linkedin|heygen|midjourney|runway|kling|veo|sora|capcut|premiere/.test(n),"Diga onde será usado ou qual ferramenta vai executar."],
+   ["Estilo e tom",/estilo|tom |tom:|linguagem|visual|estetica|clima/.test(n),"Defina estilo visual e tom de linguagem."],
+   ["Parâmetros técnicos",/\d+\s?(s|seg|segundos|min|minutos|mm|fps|k|p)\b|9:16|16:9|4:5|1:1|1080|lente/.test(n),"Inclua números: duração, proporção, resolução, lente."],
+   ["Restrições",/nao |evite|sem |proibido|restri/.test(n),"Liste o que a IA não deve fazer."],
+   ["Formato de entrega",/tabela|lista|topicos|secoes|formato|entregue|em blocos|json/.test(n),"Diga como quer receber a resposta."],
+   ["Resultado esperado",/resultado|esperado|pronto para|final/.test(n),"Descreva como é um bom resultado."],
+   ["Organizado em seções",(t.match(/\n/g)||[]).length>=4||/\[[A-ZÇÃÉ ]+\]|^#+ /m.test(t),"Separe em seções com títulos."]
+  ];
+  const contra=[["curto","detalhado"],["formal","descontraido"],["minimalista","maximalista"],["rapido","lento"],["serio","engracado"]].filter(([a,b])=>n.includes(a)&&n.includes(b));
+  const ok=checks.filter(c=>c[1]).length; let score=ok*10-contra.length*8;
+  return {checks,contra,score:Math.max(0,score)};
+}
+VIEWS.auditor={
+ html(){return `
+  <div class="head"><span class="eyebrow">Novo · qualidade</span><h1>Auditor de Prompt</h1><p>Cole qualquer prompt e veja como ele se compara ao padrão editorial IA VIRAL. Receba os pontos que faltam e uma versão reestruturada pronta para preencher.</p></div>
+  <div class="split"><div class="panel" style="display:flex;flex-direction:column;gap:12px">
+    <label class="f">Seu prompt<textarea class="in" id="au-t" style="min-height:200px">faz um video legal sobre academia pra eu postar</textarea></label>
+    <div class="row"><button class="btn primary" id="au-go">Auditar prompt</button><button class="btn ai" id="au-ai" data-ai hidden>Reescrever com Claude</button></div>
+  </div><div id="au-out" style="display:flex;flex-direction:column;gap:12px;min-width:0"></div></div>
+  <div id="au-ai-out"></div>`},
+ bind(){
+  const go=()=>{const t=$("#au-t").value;if(!t.trim()){$("#au-out").innerHTML='<p class="warnbox">Cole um prompt para auditar.</p>';return}
+   const r=audit(t);
+   const sections=[["PAPEL E CONTEXTO","Você é [especialista adequado]."],["OBJETIVO",t.trim().split("\n")[0]],["PÚBLICO","[quem vai assistir: idade, interesse]"],["PLATAFORMA / FERRAMENTA","[TikTok, Reels, Shorts / ferramenta que vai executar]"],["DIREÇÃO CRIATIVA","Estilo: [ ] · Tom: [ ]"],["ESPECIFICAÇÕES","Duração: [ ] · Formato: [9:16] · Qualidade: [1080p]"],["RESTRIÇÕES","- Não prometer resultados garantidos.\n- [outras restrições]"],["RESULTADO ESPERADO","[formato da entrega: tabela, lista, prompt único]"]];
+   const rewrite=sections.map(s=>`[${s[0]}]\n${s[1]}`).join("\n\n");
+   $("#au-out").innerHTML=`<div class="panel" style="display:flex;gap:16px;align-items:center"><div class="big-score">${r.score}</div><span class="muted" style="font-size:13px">de 100 no padrão editorial<br>${r.checks.filter(c=>c[1]).length} de ${r.checks.length} critérios atendidos</span></div>
+    <div class="panel" style="display:flex;flex-direction:column;gap:8px">${r.checks.map(c=>`<div style="display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:13.5px"><span style="color:${c[1]?"var(--ok)":"var(--bad)"};font-weight:800">${c[1]?"✓":"✕"}</span><span><b>${c[0]}</b>${c[1]?"":`<br><span class="muted">${esc(c[2])}</span>`}</span></div>`).join("")}
+    ${r.contra.length?`<p class="warnbox" style="margin:6px 0 0">Possível contradição: ${r.contra.map(c=>`"${c[0]}" e "${c[1]}"`).join(", ")}.</p>`:""}</div>
+    <div class="block"><div class="block-h"><span>Estrutura sugerida</span><button class="btn sm" id="au-cp">Copiar</button></div><pre id="au-rw">${esc(rewrite)}</pre></div>`;
+   $("#au-cp").onclick=()=>copy(rewrite,"Prompt reestruturado");};
+  $("#au-go").onclick=go; go();
+  bindAI($("#au-ai"),()=>`Você é engenheiro de prompts sênior. Reescreva o prompt abaixo no padrão: [PAPEL E CONTEXTO], [OBJETIVO], [PÚBLICO], [PLATAFORMA / FERRAMENTA], [DIREÇÃO CRIATIVA], [ESPECIFICAÇÕES], [RESTRIÇÕES], [RESULTADO ESPERADO]. Preencha lacunas com escolhas razoáveis entre colchetes para o usuário ajustar, elimine contradições e não prometa viralização. Depois liste em 3 tópicos o que foi melhorado. Em português.\n\nPROMPT ORIGINAL:\n${$("#au-t").value.slice(0,6000)}`,$("#au-ai-out"),{title:"Prompt auditado (Claude)",type:"Prompt"});
+ }
+};
+
+/* =========================================================
+   PAINEL DO USUÁRIO
+   ========================================================= */
+VIEWS.painel={
+ tab:"favs",
+ html(){const d=Store.d,pr=d.profile;return `
+  <div class="head"><span class="eyebrow">Área pessoal</span><h1>${pr.nome?`Olá, ${esc(pr.nome)}`:"Meu Painel"}</h1><p>Seus favoritos, histórico e criações ficam salvos neste navegador. Nenhum dado é enviado a servidores. Contas com login e sincronização entre dispositivos exigem um backend (veja a documentação do projeto).</p></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+    ${[["Favoritos",d.favs.length],["Criações salvas",d.saved.length],["Ações no histórico",d.history.length],["Plataforma principal",pr.plataforma||"—"]].map(s=>`<div class="card"><span class="muted" style="font-size:12px">${s[0]}</span><b style="font-family:var(--f-display);font-size:22px;font-variant-numeric:tabular-nums">${esc(s[1])}</b></div>`).join("")}
+  </div>
+  <div class="scroller" id="pt">${[["favs","Prompts favoritos"],["saved","Criações salvas"],["recent","Projetos recentes"],["history","Histórico"],["profile","Perfil e preferências"],["settings","Configurações"]].map(t=>`<button class="pill-btn" data-tab="${t[0]}" aria-pressed="${t[0]===this.tab}">${t[1]}</button>`).join("")}</div>
+  <div id="pbody"></div>`},
+ bind(){
+  const V=this;
+  const draw=()=>{const d=Store.d,b=$("#pbody");
+   if(V.tab==="favs"){const l=P.filter(p=>Store.isFav(p.id));b.innerHTML=l.length?`<div class="grid">${l.map(cardHTML).join("")}</div>`:`<div class="empty">Você ainda não favoritou prompts. Toque em ☆ em qualquer card da <a href="#prompts">Central de Prompts</a>.</div>`;bindCards(b)}
+   if(V.tab==="saved"||V.tab==="recent"){const l=V.tab==="recent"?d.saved.slice(0,5):d.saved;b.innerHTML=l.length?`<div class="out">${l.map(s=>`<div class="block"><div class="block-h"><span>${esc(s.type)} · ${fmtDate(s.date)}</span><div class="row"><button class="btn sm" data-c="${s.id}">Copiar</button><button class="btn sm" data-del="${s.id}">Excluir</button></div></div><div style="padding:10px 14px 0;font-weight:700">${esc(s.title)}</div><pre style="max-height:180px">${esc(s.text)}</pre></div>`).join("")}</div>`:`<div class="empty">Nada salvo ainda. Use “Salvar” nos geradores para guardar suas criações aqui.</div>`;
+    $$("[data-c]",b).forEach(x=>x.onclick=()=>copy(d.saved.find(s=>s.id===x.dataset.c).text));
+    $$("[data-del]",b).forEach(x=>x.onclick=()=>{d.saved=d.saved.filter(s=>s.id!==x.dataset.del);Store.save();draw();toast("Criação excluída")})}
+   if(V.tab==="history"){b.innerHTML=d.history.length?`<div class="panel news">${d.history.map(h=>`<div><time>${new Date(h.date).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</time><span><span class="chip" style="margin-right:6px">${esc(h.type)}</span>${esc(h.title)}</span></div>`).join("")}</div>`:`<div class="empty">Seu histórico aparece aqui quando você copia ou gera prompts.</div>`}
+   if(V.tab==="profile"){const pr=d.profile;b.innerHTML=`<div class="panel" style="display:flex;flex-direction:column;gap:14px"><div class="form">
+     <label class="f">Nome<input class="in" id="pf-nome" value="${esc(pr.nome)}" placeholder="Como quer ser chamado"></label>
+     <label class="f">Nicho<input class="in" id="pf-nicho" value="${esc(pr.nicho)}" placeholder="Ex.: maquiagem, games, finanças"></label>
+     <label class="f">Público principal<input class="in" id="pf-publico" value="${esc(pr.publico)}" placeholder="Ex.: mulheres de 25 a 40 anos"></label>
+     ${SEL("pf-plataforma","Plataforma principal",PLATS,pr.plataforma)}
+     <label class="f span">Tom de voz<input class="in" id="pf-tom" value="${esc(pr.tom)}"></label>
+    </div><div class="row"><button class="btn primary" id="pf-save">Salvar perfil</button></div><p class="note">Seu perfil preenche automaticamente público, nicho e plataforma nos geradores.</p></div>`;
+    $("#pf-save").onclick=()=>{["nome","nicho","publico","plataforma","tom"].forEach(k=>d.profile[k]=$("#pf-"+k).value.trim());Store.save();toast("Perfil salvo");route()}}
+   if(V.tab==="settings"){b.innerHTML=`<div class="panel" style="display:flex;flex-direction:column;gap:16px">
+     <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="st-m" ${d.prefs.motion?"checked":""} style="width:18px;height:18px"> Animação de fundo na página inicial</label>
+     <div><span class="eyebrow">Backup dos seus dados</span><div class="row" style="margin-top:8px"><button class="btn" id="st-ex">Copiar backup (JSON)</button><button class="btn" id="st-im">Importar backup</button></div>
+     <textarea class="in" id="st-ta" hidden placeholder="Cole aqui o JSON de backup" style="margin-top:10px"></textarea><div class="row" id="st-imr" hidden style="margin-top:8px"><button class="btn primary" id="st-imgo">Restaurar</button></div></div>
+     <div><span class="eyebrow" style="color:var(--bad)">Zona de exclusão</span><div class="row" style="margin-top:8px"><button class="btn" id="st-clr">Apagar todos os meus dados</button><span id="st-cf" hidden class="row"><span class="muted" style="font-size:13px">Tem certeza? Não dá para desfazer.</span><button class="btn sm" id="st-yes" style="border-color:var(--bad);color:var(--bad)">Apagar</button><button class="btn sm" id="st-no">Cancelar</button></span></div></div>
+    </div>`;
+    $("#st-m").onchange=e=>{d.prefs.motion=e.target.checked;Store.save();toast("Preferência salva")};
+    $("#st-ex").onclick=()=>copy(JSON.stringify(d,null,1),null);
+    $("#st-im").onclick=()=>{$("#st-ta").hidden=false;$("#st-imr").hidden=false;$("#st-ta").focus()};
+    $("#st-imgo").onclick=()=>{try{const o=JSON.parse($("#st-ta").value);if(!o||!Array.isArray(o.favs))throw 0;Store.d={...Store.d,...o};Store.save();toast("Backup restaurado");route()}catch(e){toast("JSON inválido. Cole o backup completo.")}};
+    $("#st-clr").onclick=()=>$("#st-cf").hidden=false; $("#st-no").onclick=()=>$("#st-cf").hidden=true;
+    $("#st-yes").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}Store.d={favs:[],history:[],saved:[],profile:{nome:"",nicho:"",plataforma:"TikTok",tom:"direto e enérgico",publico:""},prefs:{motion:true}};toast("Dados apagados");route()}}
+  };
+  $$("#pt [data-tab]").forEach(b=>b.onclick=()=>{V.tab=b.dataset.tab;$$("#pt [data-tab]").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+  draw();
+ }
+};
+
+/* =========================================================
+   BUSCA GLOBAL (Ctrl/⌘ K)
+   ========================================================= */
+function paletteItems(){
+  return [
+   ...[["inicio","Início"],["prompts","Central de Prompts"],["master","Prompt Master IA"],["cinema","Cinema Prompt Engine"],["studio","IA Viral Studio"],["avatar","Avatar AI Studio"],["lab","Viral Lab"],["agenda","Plano de 7 dias"],["auditor","Auditor de Prompt"],["painel","Meu Painel"]].map(r=>({t:r[1],k:"Seção",go:()=>location.hash="#"+r[0]})),
+   ...P.map(p=>({t:p.name,k:CAT[p.cat],s:p.desc+" "+p.tool+" "+p.body.slice(0,300),go:()=>openPrompt(p)})),
+   ...STUDIO.map(t=>({t:t[2],k:"Studio · "+SGROUP[t[0]],s:t[3],go:()=>{location.hash="#studio";setTimeout(()=>openStudio(t),60)}})),
+   ...LABTOOLS.map(t=>({t:t[1],k:"Viral Lab",go:()=>{VIEWS.lab.tool=t[0];location.hash==="#lab"?route():location.hash="#lab"}})),
+   ...CATS.map(c=>({t:"Categoria: "+c[1],k:"Filtro",go:()=>{Lib.cat=c[0];location.hash==="#prompts"?route():location.hash="#prompts"}}))
+  ];
+}
+function openPalette(){
+  const L=$("#layer"); const items=paletteItems(); let sel=0,list=[];
+  L.innerHTML=`<div class="overlay" id="ov"><div class="pal" role="dialog" aria-modal="true" aria-label="Busca"><input id="pq" placeholder="Busque por prompt, ferramenta, categoria ou seção…" autocomplete="off" aria-label="Buscar"><ul id="pl"></ul></div></div>`;
+  const close=()=>{L.innerHTML=""};
+  const draw=()=>{const q=norm($("#pq").value).split(/\s+/).filter(Boolean);
+   list=(q.length?items.filter(i=>{const h=norm(i.t+" "+i.k+" "+(i.s||""));return q.every(w=>h.includes(w))}).sort((a,b)=>(norm(b.t).includes(q[0])?1:0)-(norm(a.t).includes(q[0])?1:0)):items.slice(0,10)).slice(0,40);
+   sel=Math.min(sel,Math.max(0,list.length-1));
+   $("#pl").innerHTML=list.length?list.map((i,n)=>`<li><button data-i="${n}" class="${n===sel?"sel":""}"><span>${esc(i.t)}</span><small>${esc(i.k)}</small></button></li>`).join(""):`<li class="empty" style="margin:8px">Nada encontrado. Tente outra palavra.</li>`;
+   $$("#pl [data-i]").forEach(b=>b.onclick=()=>{const it=list[+b.dataset.i];close();it.go()})};
+  $("#pq").oninput=()=>{sel=0;draw()};
+  $("#pq").onkeydown=e=>{if(e.key==="ArrowDown"){sel=Math.min(sel+1,list.length-1);draw();e.preventDefault()}if(e.key==="ArrowUp"){sel=Math.max(sel-1,0);draw();e.preventDefault()}if(e.key==="Enter"&&list[sel]){const it=list[sel];close();it.go()}if(e.key==="Escape")close()};
+  $("#ov").onclick=e=>{if(e.target.id==="ov")close()};
+  draw(); $("#pq").focus();
+}
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openPalette()}});
+$("#searchBtn").onclick=openPalette;
+
+/* ---------- menu mobile ---------- */
+function closeMenu(){$("#side").classList.remove("open");$(".scrim")?.remove()}
+$("#menuBtn").onclick=()=>{const s=$("#side");if(s.classList.contains("open")){closeMenu();return}s.classList.add("open");const sc=document.createElement("div");sc.className="scrim";sc.onclick=closeMenu;document.body.appendChild(sc)};
+
+/* ---------- início ---------- */
+route();
+AI.init();
+</script>
+
+</body></html>
