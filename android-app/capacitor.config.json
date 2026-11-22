@@ -1,0 +1,16 @@
+{
+  "appId": "com.gabrielkm.iaviral",
+  "appName": "IA VIRAL",
+  "webDir": "www",
+  "backgroundColor": "#05060b",
+  "android": {
+    "backgroundColor": "#05060b"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
+}

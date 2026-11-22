@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">IA VIRAL</string>
+    <string name="title_activity_main">IA VIRAL</string>
+    <string name="package_name">com.gabrielkm.iaviral</string>
+    <string name="custom_url_scheme">com.gabrielkm.iaviral</string>
+</resources>

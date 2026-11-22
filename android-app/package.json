@@ -1,0 +1,17 @@
+{
+  "name": "ia-viral-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App Android do IA VIRAL (site empacotado com Capacitor)",
+  "scripts": {
+    "preparar": "node preparar-www.js",
+    "sync": "npm run preparar && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/core": "^8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.2"
+  }
+}
