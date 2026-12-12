@@ -29,6 +29,24 @@ Sugeridos pelo Blow UP:
 5. Ferramenta GRÁTIS do Google que cria tudo pela sua marca #ia #tecnologia #marketingdigital
    (o "cria tudo" exagera um pouco: ela cria posts, campanhas e vídeos curtos, não tudo)
 
+## Legenda pronta para colar (título escolhido)
+```
+Canva e ChatGPT em perigo? Conhece o Pomelli? #inteligenciaartificial #viral #tecnologia
+
+O nome é Pomelli, um experimento do Google Labs:
+✅ Você cola o link do seu site
+✅ Ela monta o DNA da sua marca: tom de voz, cores e fontes
+✅ Cria campanhas inteiras com a cara da sua marca
+✅ E agora transforma umas fotos em vídeo vertical com música
+
+É grátis e já funciona no Brasil. Só um detalhe: por enquanto, só em inglês.
+
+Salva pra testar depois e manda pra quem cuida dos posts da sua marca 👇
+O passo a passo completo tá no link da bio.
+
+#ia #pomelli #googlelabs #marketingdigital
+```
+
 ## Legenda
 O Google entrou na guerra contra o Canva e o ChatGPT 🤯
 
