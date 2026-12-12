@@ -261,7 +261,14 @@ def main():
     # trilha: pausa (só pad + riser) em "o mais insano"
     words = json.loads((ROOT / "timing.js").read_text().split("window.WORDS = ")[1].rstrip().rstrip(";"))
     W = lambda i: words[i]["s"]
-    mus = music(dur, breaks=[(W(69) - .05, W(76) - .02)])
+    # acha as palavras pelo texto (sem acento/pontuação), para não depender da posição no roteiro
+    import unicodedata
+    nm = lambda x: "".join(c for c in unicodedata.normalize("NFD", x.lower()) if c.isalnum())
+    find = lambda w, start=0: next(i for i in range(start, len(words)) if nm(words[i]["w"]) == w)
+    ins = find("insano"); agora = find("agora")
+    breaks = [(W(ins - 3) - .05, W(ins + 4) - .02),        # "Mas o mais insano é o seguinte."
+              (W(agora - 1) - .08, W(agora + 5) - .06)]    # "E agora ela faz vídeo também:"
+    mus = music(dur, breaks=breaks)
     mus = mus / (np.max(np.abs(mus)) or 1)
     # duck: abaixa a trilha quando tem voz
     env = np.sqrt(signal.sosfilt(signal.butter(1, 6, 'lowpass', fs=SR, output='sos'), v ** 2))

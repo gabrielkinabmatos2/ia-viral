@@ -1,4 +1,4 @@
-/* Vídeo "Google x Canva x ChatGPT" — motor de animação quadro a quadro.
+/* Vídeo "Google x Canva x ChatGPT" (roteiro v2: Pomelli) — motor de animação quadro a quadro.
    Tudo é função do tempo t (segundos): window.renderAt(t) desenha o quadro exato.
    Os tempos vêm de timing.js (palavra por palavra da narração). */
 (() => {
@@ -97,6 +97,10 @@ const IC = {
   dots: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
   arrowR: '<path d="M4 12h15M13 6l6 6-6 6"/>',
+  flask: '<path d="M9 2.5h6M10 2.5v6.2L4.4 18.6a2 2 0 0 0 1.8 2.9h11.6a2 2 0 0 0 1.8-2.9L14 8.7V2.5"/><path d="M6.8 15h10.4"/>',
+  note: '<path d="M9 18V5.5l11-2.5v12.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/>',
+  alert: '<path d="M12 3.2L22 20.5H2z"/><path d="M12 10v4.8M12 17.6v.2"/>',
+  paste: '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4M9 10h6M9 14h6"/>',
 };
 function icon(n, size = 40, color = 'currentColor', sw = 2.2) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" color="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" style="display:block">${IC[n]}</svg>`;
@@ -251,10 +255,24 @@ const mosaicEl = document.getElementById('mosaic'); const MZ = [];
 const flashEl = document.getElementById('flash');
 
 /* ================================================================
+   ROTEIRO v2 (Pomelli) — conferência dos índices das palavras
+   Se o roteiro mudar, o vídeo para aqui com uma mensagem clara em vez de animar fora de hora.
+   ================================================================ */
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const CHECK = { 1: 'google', 6: 'guerra', 9: 'canva', 12: 'chatgpt', 14: 'criacao', 17: 'o', 18: 'nome', 20: 'pomelli', 23: 'google', 24: 'labs',
+  25: 'e', 27: 'graca', 29: 'ja', 32: 'brasil', 33: 'voce', 34: 'cola', 36: 'link', 39: 'site', 41: 'ela', 42: 'le', 44: 'sua', 45: 'marca', 46: 'tom', 48: 'voz',
+  49: 'cores', 51: 'fontes', 52: 'mas', 53: 'o', 55: 'insano', 56: 'e', 58: 'seguinte', 59: 'ela', 60: 'cria', 61: 'campanhas', 62: 'inteiras', 64: 'a', 65: 'cara',
+  66: 'da', 68: 'marca', 69: 'voce', 71: 'revisa', 73: 'posta', 74: 'e', 75: 'agora', 77: 'faz', 78: 'video', 79: 'tambem', 80: 'voce', 81: 'manda', 83: 'fotos',
+  86: 'devolve', 88: 'video', 89: 'vertical', 91: 'musica', 92: 'pra', 94: 'entra', 96: 'pomelli', 97: 'faz', 98: 'login', 102: 'conta', 103: 'google',
+  104: 'e', 105: 'cola', 108: 'link', 109: 'so', 111: 'detalhe', 113: 'enquanto', 115: 'so', 117: 'ingles', 118: 'quer', 120: 'passo', 124: 'ta', 127: 'bio',
+  128: 'me', 129: 'segue', 132: 'ia', 134: 'jeito', 135: 'certo' };
+for (const [i, w] of Object.entries(CHECK)) if (!WD[i] || norm(WD[i].w) !== w) throw new Error(`roteiro mudou: palavra ${i} é "${WD[i] && WD[i].w}", esperado "${w}" — ajuste os índices em video.js`);
+
+/* ================================================================
    TOPO FIXO + CAPÍTULOS
    ================================================================ */
 const top = document.getElementById('top');
-const CH = [[0, W(69) - .05, 'A NOVIDADE'], [W(69) - .05, W(92) - .1, 'O MAIS INSANO'], [W(92) - .1, W(115) - .05, 'O TESTE'], [W(115) - .05, DUR, 'COMO USAR']];
+const CH = [[0, W(52) - .05, 'A NOVIDADE'], [W(52) - .05, W(74) - .08, 'O MAIS INSANO'], [W(74) - .08, W(92) - .05, 'AGORA EM VÍDEO'], [W(92) - .05, DUR, 'COMO USAR']];
 const topTitle = R(top, 138, 'toptitle', 'Google <span style="opacity:.55">vs</span> Canva <span style="opacity:.55">vs</span> ChatGPT 🤯');
 const prog = D(top, 'prog'); const segs = CH.map(() => D(prog, 'seg', '<i></i>').firstChild);
 const chapEls = CH.map((c, i) => R(top, 238, 'chap', `<b>0${i + 1}/04</b>${c[2]}`));
@@ -263,15 +281,30 @@ MOSAIC_T.forEach(tc => { sfx(tc - .22, 'whoosh', 1); sfx(tc - .02, 'glitch', .7)
 
 /* ================================================================
    LEGENDAS (1–3 palavras, palavra-chave em serif itálica)
+   Os grupos saem sozinhos da narração: quebra na pontuação, em pausas e a cada ~16 letras.
    ================================================================ */
-const DISP = { 21: '3', 55: '10', 102: '11', 122: 'AI', 123: '', 133: '2.5', 134: '', 135: '' };
-const KEY = new Set([1, 6, 9, 12, 16, 20, 21, 24, 28, 31, 33, 34, 36, 43, 47, 52, 55, 56, 59, 60, 61, 63, 68, 72, 80, 86, 91, 98, 102, 103, 111, 114, 118, 121, 122, 124, 128, 132, 133, 136, 140, 146, 150, 152, 155, 158]);
-const GROUPS = [[0, 1], [2, 4], [5, 6], [7, 9], [10, 12], [13, 14], [15, 16], [17, 18], [19, 21], [22, 24], [25, 26], [27, 28], [29, 31], [32, 34], [35, 36], [37, 38],
-  [39, 41], [42, 43], [44, 45], [46, 47], [48, 50], [51, 52], [53, 53], [54, 56], [57, 58], [59, 59], [60, 60], [61, 61], [62, 63], [64, 65], [66, 68],
-  [69, 71], [72, 72], [73, 75], [76, 77], [78, 80], [81, 83], [84, 86], [87, 88], [89, 90], [91, 91], [92, 93], [94, 96], [97, 98], [99, 100],
-  [101, 103], [104, 106], [107, 108], [109, 111], [112, 114], [115, 116], [117, 118], [119, 121], [122, 124], [125, 127], [128, 128], [129, 131], [132, 136],
-  [137, 138], [139, 140], [141, 142], [143, 145], [146, 146], [147, 148], [149, 150], [151, 152], [153, 155], [156, 158], [159, 160], [161, 162]];
-const HIDE_CAPS = [[W(69) - .05, W(76) - .02], [W(137) - .05, W(141) - .02], [W(155) - .05, 1e9]];
+const DISP = {};
+const KEYW = new Set(['google', 'guerra', 'canva', 'chatgpt', 'conteudo', 'pomelli', 'labs', 'graca', 'brasil', 'link', 'site', 'marca', 'tom', 'voz', 'cores',
+  'fontes', 'insano', 'campanhas', 'inteiras', 'cara', 'revisa', 'posta', 'video', 'fotos', 'vertical', 'musica', 'login', 'conta', 'detalhe', 'ingles',
+  'completo', 'bio', 'segue', 'ia', 'certo']);
+const KEY = new Set(WD.filter(w => KEYW.has(norm(w.w))).map(w => w.i));
+const GROUPS = [];
+{
+  let a = 0;
+  for (let i = 0; i < WD.length; i++) {
+    const n = i - a + 1, chars = WD.slice(a, i + 1).map(w => w.w).join(' ').length, nx = WD[i + 1];
+    const end = /[.,:;?!]$/.test(WD[i].w) || !nx;
+    const gap = nx && nx.s - WD[i].e > .3;
+    const tooLong = nx && (n >= 3 || chars + 1 + nx.w.length > 16);
+    if (end || gap) { GROUPS.push([a, i]); a = i + 1; }
+    else if (tooLong) {
+      // não termina a legenda numa palavrinha solta ("o", "de", "a"): ela vai para o grupo seguinte
+      if (i > a && norm(WD[i].w).length <= 2) { GROUPS.push([a, i - 1]); a = i; }
+      else { GROUPS.push([a, i]); a = i + 1; }
+    }
+  }
+}
+const HIDE_CAPS = [[W(52) - .05, W(59) - .02], [W(74) - .08, W(80) - .06], [W(132) - .05, 1e9]];
 const capsEl = document.getElementById('caps');
 const CAPS = GROUPS.map(([a, b], gi) => {
   const el = D(capsEl, 'cap'); const inner = D(el, 'capin');
@@ -279,12 +312,10 @@ const CAPS = GROUPS.map(([a, b], gi) => {
   for (let i = a; i <= b; i++) {
     let txt = (i in DISP) ? DISP[i] : WD[i].w;
     if (txt === '') continue;
-    txt = txt.replace(/[.,!?:]+$/, '');
+    txt = txt.replace(/[.,!?:;]+$/, '');
     if (/\?$/.test(WD[i].w)) txt += '?';
     const s = D(inner, 'cw' + (KEY.has(i) ? ' k' : ''), txt);
-    // palavra mesclada (AI / 2.5) termina no fim da última parte
-    let endIdx = i; while (endIdx + 1 <= b && DISP[endIdx + 1] === '') endIdx++;
-    words.push({ el: s, s: W(i), e: WE(endIdx) });
+    words.push({ el: s, s: W(i), e: WE(i) });
   }
   const t0 = W(a) - 0.06;
   const nextStart = gi + 1 < GROUPS.length ? W(GROUPS[gi + 1][0]) - 0.06 : 1e9;
@@ -315,7 +346,11 @@ function updateCaps(t) {
 const cam = document.getElementById('cam');
 const scenes = [];
 function scene(o) { o.root = D(cam, 'scene'); o.root.style.display = 'none'; o.build(o.root); scenes.push(o); return o; }
-const MOODS = []; // [t, [azul, violeta, vermelho, amarelo, verde]]
+const BRAND = ['#FF5A36', '#FFC93C', '#17153B', '#F6F1E7'];   // a "marca" de exemplo: a mesma paleta dos slides
+const PCOLS = ['#FFD25A', '#FFBE4D', '#FF9F4A', '#FF7F57', '#FF6470', '#F2589E', '#C86BF0'];
+const pomelliWord = (size, cls = 'pl') => 'Pomelli'.split('').map((c, i) => `<span class="${cls}" style="color:${PCOLS[i]}">${c}</span>`).join('');
+const PIN = '<svg width="150" height="190" viewBox="0 0 24 30" style="display:block"><path d="M12 29.2s9.2-9.8 9.2-17.4a9.2 9.2 0 0 0-18.4 0c0 7.6 9.2 17.4 9.2 17.4z" fill="#FFD43B" stroke="#0B3D20" stroke-width="1.1"/><circle cx="12" cy="11.8" r="4.2" fill="#1E4DB7"/></svg>';
+const glitchWord = (txt, cls = 'grad-r') => `<span class="glitch"><span class="gl" style="color:#00E5FF;mix-blend-mode:screen">${txt}</span><span class="gl" style="color:#FF2E8A;mix-blend-mode:screen">${txt}</span><span class="${cls}" style="position:relative">${txt}</span></span>`;
 
 /* ---------- 1. A GUERRA ---------- */
 scene({
@@ -323,12 +358,11 @@ scene({
   build(r) {
     this.rays = B(r, 540, 930, 1500, 1500, 'rays');
     this.h1 = R(r, 336, 'hl-small', 'O Google entrou na');
-    const gl = R(r, 414, 'anton', '', 'font-size:300px;');
-    gl.innerHTML = `<span class="glitch"><span class="gl" style="color:#00E5FF;mix-blend-mode:screen">GUERRA</span><span class="gl" style="color:#FF2E8A;mix-blend-mode:screen">GUERRA</span><span class="grad-r" style="position:relative">GUERRA</span></span>`;
+    const gl = R(r, 414, 'anton', glitchWord('GUERRA'), 'font-size:300px;');
     this.h2 = gl; this.glC = gl.querySelectorAll('.gl')[0]; this.glM = gl.querySelectorAll('.gl')[1];
     this.cT = B(r, 200, 960, 230, 230, 'tile tile-c', '<div class="cword">Canva</div>');
     this.oT = B(r, 880, 960, 230, 230, 'tile tile-o', `<div style="margin-bottom:12px">${icon('spark', 46, '#fff')}</div><div class="oword">ChatGPT</div>`);
-    this.gT = B(r, 540, 930, 320, 320, 'tile tile-g', `<div class="gword">${GWORD}</div><div class="tile-sub">VEO 3 · GEMINI</div>`);
+    this.gT = B(r, 540, 930, 320, 320, 'tile tile-g', `<div class="gword">${GWORD}</div><div class="tile-sub">GOOGLE LABS</div>`);
     this.v1 = B(r, 345, 1010, 104, 104, 'vs', 'VS', 'z-index:5');
     this.v2 = B(r, 735, 1010, 104, 104, 'vs', 'VS', 'z-index:5');
     this.pill = B(r, 540, 1225, 700, 100, 'pill-big', `${icon('image', 40, '#7FB0FF')}${icon('video', 40, '#B48CFF')}${icon('type', 40, '#FF7AC2')}<span>CRIAÇÃO DE CONTEÚDO</span>`);
@@ -342,12 +376,10 @@ scene({
     A(this.h1, t, -1, { d: .1 }); tf(this.h1, { s: mix(1.06, 1, E.out(P(t, 0, .5))), y: 0 });
     const punch = t > W(6) ? 1 + .22 * Math.exp(-(t - W(6)) * 9) : 1;
     tf(this.h2, { s: mix(1.08, 1, E.out(P(t, 0, .5))) * punch });
-    // glitch nos primeiros quadros e em "guerra"
     const g = Math.max(.45 * Math.exp(-t * 7), t > W(6) - .05 ? Math.exp(-(t - W(6) + .05) * 6) : 0);
     const j = Math.sin(t * 91) * 10 * g;
     this.glC.style.transform = `translate(${(-14 * g + j).toFixed(1)}px,${(3 * g).toFixed(1)}px)`; this.glC.style.opacity = g > .02 ? .9 : 0;
     this.glM.style.transform = `translate(${(14 * g - j).toFixed(1)}px,${(-3 * g).toFixed(1)}px)`; this.glM.style.opacity = g > .02 ? .9 : 0;
-    // Google cai do céu e bate em "Google"
     const k = P(t, 0, W(1)), ke = E.in(k);
     const land = t > W(1) ? 1 + .09 * Math.exp(-(t - W(1)) * 10) * Math.sin((t - W(1)) * 34) : 1;
     tf(this.gT, { s: mix(1.22, 1, ke) * land, y: Math.sin(t * 2.2) * 8 });
@@ -360,171 +392,208 @@ scene({
   }
 });
 
-/* ---------- 2. VEO 3 + GEMINI ---------- */
+/* ---------- 2. O NOME É POMELLI · GOOGLE LABS ---------- */
 scene({
-  start: W(17), end: W(29), mood: [1, 1, .2, .3, .2],
+  start: W(17), end: W(25), mood: [.4, .9, .6, 1, .5],
   build(r) {
-    this.lab = R(r, 340, 'kicker', '<span class="live"></span>LANÇAMENTO DO GOOGLE');
-    this.cv = B(r, 296, 760, 440, 600, 'card');
-    const pv = D(this.cv, 'prev'); this.veoImg = canvasEl(pv, landscape(480, 360, PAL.gold, 3), 'width:480px;height:360px;left:-40px;top:-30px');
-    D(pv, 'play', icon('play', 46, '#111')); D(pv, 'bar', '<i></i>'); this.vbar = pv.querySelector('.bar i');
-    D(this.cv, 'badge-new', 'NOVO');
-    D(this.cv, 'ctitle anton', 'VEO 3'); D(this.cv, 'csub serif', 'vídeo com IA');
-    this.cg = B(r, 784, 760, 440, 600, 'card');
-    const pg = D(this.cg, 'prev', '', 'background:radial-gradient(circle at 50% 50%,#2a2f6b,#0a0c18 70%)');
-    this.orb = B(pg, 200, 150, 250, 250, '', '', 'border-radius:50%;border:3px dashed rgba(180,140,255,.45)');
-    this.spk = B(pg, 200, 150, 170, 170, '', `<div style="filter:drop-shadow(0 0 30px rgba(140,120,255,.8))">${SPARK_GRAD(170, 'sg1')}</div>`);
-    D(this.cg, 'badge-new', 'NOVO');
-    D(this.cg, 'ctitle anton grad', 'GEMINI'); D(this.cg, 'csub serif', 'imagem nativa');
-    this.pill = B(r, 540, 1135, 760, 100, 'pill-big', `${SPARK_GRAD(44, 'sg2')}<span>GERAÇÃO VISUAL NATIVA</span>`);
-    const pals = [PAL.teal, PAL.night, PAL.sunset, PAL.gold];
-    this.th = pals.map((p, i) => { const w = B(r, 216 + i * 216, 1290, 150, 150, 'thumb'); canvasEl(w, landscape(150, 150, p, 20 + i), 'display:block'); return w; });
-    sfx(W(20) - .2, 'whoosh', .8); sfx(W(24) - .2, 'whoosh', .8); sfx(W(26), 'shimmer', .7);
-    this.th.forEach((_, i) => sfx(W(27) + i * .12, 'pop', .45));
+    this.lab = R(r, 400, 'kicker', '<span class="live"></span>O NOME DELA');
+    this.orb = B(r, 540, 700, 780, 780, '', '', 'border-radius:50%;background:radial-gradient(circle,rgba(255,200,80,.42) 0%,rgba(255,110,90,.18) 42%,rgba(255,110,90,0) 68%)');
+    this.ring = B(r, 540, 700, 620, 620, '', '', 'border-radius:50%;border:3px dashed rgba(255,210,120,.35)');
+    this.nm = R(r, 575, 'pname', pomelliWord());
+    this.letters = [...this.nm.querySelectorAll('.pl')];
+    this.chip = B(r, 540, 945, 520, 112, 'pill-big', `${icon('flask', 46, '#FFD25A', 2.4)}<span>${GWORD}</span><span>Labs</span>`);
+    this.sub = R(r, 1040, 'serif', 'o laboratório de IA do Google', 'font-size:70px;color:#D8DEFA');
+    sfx(W(19) - .1, 'riser', .35);
+    sfx(W(20) - .03, 'boom', 1); sfx(W(20) + .05, 'shimmer', .6); shake(W(20), 16); flash(W(20), .35);
+    sfx(W(23) - .2, 'whoosh', .7); sfx(W(23) - .02, 'pop', .8);
   },
   update(t) {
     A(this.lab, t, this.start, { dy: 20, from: .9 });
-    const k1 = A(this.cv, t, W(20) - .12, { dy: 160, from: .75, ry: -8 + Math.sin(t * 1.4) * 3, ry0: 40, rx: 4, ease: E.out, d: .55 });
-    const k2 = A(this.cg, t, W(24) - .12, { dy: 160, from: .75, ry: 8 + Math.sin(t * 1.4 + 1) * 3, ry0: -40, rx: 4, ease: E.out, d: .55 });
-    tf(this.veoImg, { s: 1 + .12 * P(t, W(20), 4), x: -20 * P(t, W(20), 4) });
-    this.vbar.style.width = (100 * P(t, W(20), 3.6)).toFixed(1) + '%';
-    tf(this.spk, { r: t * 50, s: 1 + .08 * Math.sin(t * 5) });
-    tf(this.orb, { r: -t * 30 });
-    A(this.pill, t, W(26), { dy: 30, from: .7 });
-    this.th.forEach((e, i) => {
-      const t0 = W(27) + i * .12, k = E.back(P(t, t0, .5));
-      const sx = 784 - (216 + i * 216), sy = 760 - 1290;
-      tf(e, { x: sx * (1 - k), y: sy * (1 - k), s: mix(.2, 1, k), r: (1 - k) * 30, op: clamp(P(t, t0, .12)) });
+    const ko = E.out(P(t, W(20) - .1, .6));
+    tf(this.orb, { s: mix(.5, 1, ko) + .03 * Math.sin(t * 3), op: ko });
+    tf(this.ring, { s: mix(.6, 1, ko), r: t * 20, op: ko * .9 });
+    // antes do nome: letras embaralhadas "decodificando"; no "Pomelli" elas travam no lugar
+    // cada posição embaralha com letras de largura parecida com a verdadeira (o "l" e o "i" são estreitos)
+    const fr = Math.floor(t * 30), WIDE = 'PRBKD', MID = 'oaeucsxz', THIN = 'iljtf';
+    this.letters.forEach((l, i) => {
+      const t0 = W(20) - .1 + i * .035;
+      const set = i === 0 ? WIDE : i >= 4 ? THIN : MID;
+      if (t < t0) { l.textContent = set[(fr * 7 + i * 11) % set.length]; tf(l, { op: .22 * clamp(P(t, this.start + .1 + i * .04, .2)), b: 3 }); }
+      else { l.textContent = 'Pomelli'[i]; A(l, t, t0, { from: 1.6, dy: -40, d: .3, ease: E.out, blur: 12 }); }
     });
+    const punch = t > W(20) ? 1 + .1 * Math.exp(-(t - W(20)) * 8) : 1;
+    tf(this.nm, { s: punch * (1 + .03 * P(t, W(20), 2)) });
+    A(this.chip, t, W(23) - .08, { dy: 40, from: .6 });
+    A(this.sub, t, W(24) + .02, { dy: 30, from: .9, ease: E.out });
   }
 });
 
-/* ---------- 3. R$ 0 — GRÁTIS ---------- */
+/* ---------- 3. R$ 0 — DE GRAÇA ---------- */
 scene({
-  start: W(29), end: W(32), mood: [.2, .3, .1, .4, 1],
+  start: W(25), end: W(29) - .05, mood: [.2, .3, .1, .4, 1],
   build(r) {
     this.lab = R(r, 470, 'kicker', 'QUANTO CUSTA PRA USAR?');
     this.pr = R(r, 560, 'price', '<span class="cur">R$</span><span class="num grad-g">0</span><span class="cents">,00</span>');
     this.num = this.pr.querySelector('.num'); this.cents = this.pr.querySelector('.cents');
     this.st = B(r, 540, 1210, 600, 170, 'stamp green', 'GRÁTIS');
-    for (let i = 0; i < 9; i++) sfx(W(29) + .02 + i * .052, 'tick', .55);
-    sfx(W(31) - .02, 'boom', 1); shake(W(31), 20); flash(W(31), .4);
-    sfx(W(31) + .2, 'stamp', .9); shake(W(31) + .22, 10);
+    for (let x = W(25) + .02; x < W(27) - .03; x += .052) sfx(x, 'tick', .55);
+    sfx(W(27) - .02, 'boom', 1); shake(W(27), 20); flash(W(27), .4);
+    sfx(W(27) + .2, 'stamp', .9); shake(W(27) + .22, 10);
   },
   update(t) {
     A(this.lab, t, this.start, { dy: 20, from: .9 });
-    const k = P(t, W(29), W(31) - W(29)), fr = Math.floor(t * 30);
+    const k = P(t, W(25), W(27) - W(25)), fr = Math.floor(t * 30);
     this.num.textContent = k >= 1 ? '0' : String((fr * 7 + 3) % 10);
     this.cents.textContent = k >= 1 ? ',00' : ',' + String((fr * 3 + 1) % 10) + String((fr * 9 + 5) % 10);
     this.num.style.filter = k >= 1 ? '' : 'blur(3px)';
-    const punch = t > W(31) ? 1 + .18 * Math.exp(-(t - W(31)) * 10) : 1;
+    const punch = t > W(27) ? 1 + .18 * Math.exp(-(t - W(27)) * 10) : 1;
     tf(this.pr, { s: mix(.8, 1, E.out(P(t, this.start, .3))) * punch, op: clamp(P(t, this.start, .12)) });
-    stampIn(this.st, t, W(31) + .2, { r: -7 });
+    stampIn(this.st, t, W(27) + .2, { r: -7 });
   }
 });
 
-/* ---------- 4. SEM MARCA D'ÁGUA / SEM LIMITE ---------- */
+/* ---------- 4. JÁ FUNCIONA NO BRASIL ---------- */
 scene({
-  start: W(32), end: W(39), mood: [.8, .5, .2, .2, .8],
+  start: W(29) - .05, end: W(33), mood: [.5, .2, .1, 1, 1],
   build(r) {
-    this.r1 = B(r, 540, 640, 940, 300, 'card rcard');
-    const th = D(this.r1, 'rthumb'); canvasEl(th, landscape(220, 220, PAL.teal, 31), 'display:block');
-    this.wm = D(th, 'wm', Array(14).fill("MARCA D'ÁGUA").map(x => `<span>${x}</span>`).join(''));
-    this.wipe = D(th, 'abs', '', 'left:0;top:0;width:12px;height:100%;background:#5CFFB0;box-shadow:0 0 30px 8px rgba(92,255,176,.7)');
-    D(this.r1, 'rtxt', `Sem marca d'água<span class="sm">exporta limpo, direto pro feed</span>`);
-    this.c1 = D(this.r1, 'bigchk', icon('check', 60, '#06281b', 3.4));
-    this.r2 = B(r, 540, 1000, 940, 300, 'card rcard');
-    const ex = D(this.r2, 'rthumb exp'); D(ex, '', icon('download', 64, '#9fc0ff', 2.4)); this.expn = D(ex, 'expn', '1');
-    D(this.r2, 'rtxt', `Sem limite de exportação<span class="sm">quantas vezes quiser</span>`);
-    this.c2 = D(this.r2, 'bigchk', icon('check', 60, '#06281b', 3.4));
-    sfx(W(32) - .18, 'whoosh', .7); sfx(W(33), 'scan', .6); sfx(WE(34), 'click', .9); sfx(WE(34) + .02, 'ding', .5);
-    sfx(W(35) - .18, 'whoosh', .7); for (let i = 0; i < 6; i++) sfx(W(36) + i * .09, 'tick', .4); sfx(W(38) + .1, 'click', .9); sfx(W(38) + .12, 'ding', .55);
+    const lat = [-150, -75, 0, 75, 150].map(y => { const rx = Math.sqrt(220 * 220 - y * y); return `<ellipse cx="230" cy="${230 + y}" rx="${rx.toFixed(1)}" ry="${(rx * .2).toFixed(1)}"/>`; }).join('');
+    const mer = Array.from({ length: 6 }, () => '<ellipse class="mer" cx="230" cy="230" rx="220" ry="220"/>').join('');
+    this.gw = B(r, 540, 740, 460, 460, '', `<div style="filter:drop-shadow(0 0 60px rgba(43,217,159,.45))"><svg width="460" height="460" viewBox="0 0 460 460" style="display:block"><defs><radialGradient id="ggl" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#3BE0A6"/><stop offset=".55" stop-color="#119062"/><stop offset="1" stop-color="#05301F"/></radialGradient></defs><circle cx="230" cy="230" r="220" fill="url(#ggl)"/><g fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3">${lat}${mer}</g><circle cx="230" cy="230" r="220" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="4"/></svg></div>`);
+    this.mers = [...this.gw.querySelectorAll('.mer')];
+    this.shadow = B(r, 610, 838, 96, 28, '', '', 'border-radius:50%;background:rgba(0,0,0,.5)');
+    this.pin = B(r, 610, 745, 150, 190, '', PIN);
+    this.st = B(r, 540, 1185, 840, 170, 'stamp br', 'FUNCIONA NO BRASIL', 'font-size:80px');
+    this.tPin = W(32) - .27;
+    sfx(this.tPin - .05, 'whoosh', .5);
+    sfx(W(32) - .02, 'boom', .9); shake(W(32), 14); flash(W(32), .25);
+    sfx(W(32) + .2, 'stamp', .9); shake(W(32) + .22, 8);
   },
   update(t) {
-    A(this.r1, t, W(32) - .1, { dx: -260, from: .9, ease: E.out, d: .45 });
-    const wk = E.io(P(t, W(33), WE(34) - W(33)));
-    this.wm.style.clipPath = `inset(0 0 0 ${(wk * 100).toFixed(1)}%)`;
-    tf(this.wipe, { x: wk * 210, op: wk > 0 && wk < 1 ? 1 : 0 });
-    A(this.c1, t, WE(34), { from: 0, d: .45 });
-    A(this.r2, t, W(35) - .1, { dx: 260, from: .9, ease: E.out, d: .45 });
-    const n = P(t, W(36), W(38) - W(36));
-    const inf = n >= 1; if (this._inf !== inf || !inf) { this._inf = inf; this.expn.innerHTML = inf ? icon('inf', 120, '#fff', 2.4) : String(Math.max(1, Math.round(E.in(n) * 999))); }
-    this.expn.style.fontSize = '84px';
-    A(this.c2, t, W(38) + .1, { from: 0, d: .45 });
+    A(this.gw, t, this.start, { from: .6, dy: 80, ease: E.out, d: .5 });
+    this.mers.forEach((m, k) => m.setAttribute('rx', (220 * Math.abs(Math.cos(t * .9 + k * Math.PI / 6))).toFixed(1)));
+    const k = P(t, this.tPin, .25), ke = E.in(k), tl = t - this.tPin - .25;
+    const bounce = tl > 0 ? Math.abs(Math.sin(tl * 13)) * 46 * Math.exp(-tl * 6) : 0;
+    tf(this.pin, { y: mix(-720, 0, ke) - bounce, op: clamp(k * 4) });
+    tf(this.shadow, { s: mix(.3, 1, ke) * (1 - bounce / 120), op: ke * .8 });
+    stampIn(this.st, t, W(32) + .2, { r: -5 });
   }
 });
 
-/* ---------- 5. QUALIDADE ABSURDA ---------- */
+/* ---------- 5. COLA O LINK → LÊ A MARCA → DNA (tom, cores, fontes) ---------- */
+const URL1 = 'seusite.com.br';
 scene({
-  start: W(39), end: W(44), mood: [.6, 1, .6, .4, .1],
+  start: W(33), end: W(52) - .05, mood: [.9, .7, .3, .6, .4],
   build(r) {
-    this.fr = B(r, 540, 815, 820, 820, 'imgframe');
-    const src = landscape(820, 820, PAL.sunset, 7);
-    this.lv = [48, 24, 12, 6, 3].map(px => canvasEl(this.fr, pixelate(src, px)));
-    this.lv.push(canvasEl(this.fr, src));
-    D(this.fr, 'aitag', 'GERADO POR IA');
-    this.abs = D(this.fr, 'absurda serif grad', 'absurda');
-    this.fl = D(this.fr, 'abs', '', 'inset:0;background:#fff;opacity:0');
-    this.me = B(r, 540, 1300, 820, 60, 'meter', `<span>QUALIDADE</span><div class="mtrack"><i></i></div><span class="mval">0%</span>`);
-    this.mf = this.me.querySelector('i'); this.mv = this.me.querySelector('.mval');
-    this.steps = [W(41), W(41) + .18, W(41) + .36, W(41) + .54, W(42) + .02, W(43)];
-    this.steps.slice(0, 5).forEach((s, i) => sfx(s, 'click', .5 + i * .08));
-    sfx(W(43) - .02, 'boom', 1); shake(W(43), 16); flash(W(43), .45);
-  },
-  update(t) {
-    A(this.fr, t, this.start, { from: .85, dy: 60, ease: E.out });
-    let li = 0; this.steps.forEach((s, i) => { if (t >= s) li = i; });
-    this.lv.forEach((c, i) => { c.style.opacity = i === li ? 1 : 0; tf(c, { s: 1 + .08 * P(t, this.start, 2.4), op: i === li ? 1 : 0 }); });
-    this.fl.style.opacity = (t > W(43) ? .7 * Math.exp(-(t - W(43)) * 6) : 0).toFixed(3);
-    A(this.abs, t, W(43), { from: 1.6, d: .35, ease: E.out, dy: 20 });
-    const m = t >= W(43) ? 1 : .86 * E.out(P(t, W(41), W(43) - W(41)));
-    this.mf.style.width = (m * 100).toFixed(1) + '%'; this.mv.textContent = m >= 1 ? 'MÁX' : Math.round(m * 100) + '%';
-    A(this.me, t, this.start + .15, { dy: 30, from: .9 });
-  }
-});
-
-/* ---------- 6. UMA FRASE → CARROSSEL DE 10 SLIDES ---------- */
-const PROMPT1 = 'um carrossel sobre o meu nicho';
-scene({
-  start: W(44), end: W(69) - .05, mood: [1, .8, .3, .5, .2],
-  build(r) {
-    this.pr = B(r, 540, 580, 940, 140, 'prompt', `${SPARK_GRAD(56, 'sg3')}<div class="ptxt"><span class="tx"></span><span class="caret"></span></div><div class="psend">${icon('send', 42, '#fff', 2.4)}</div>`);
-    this.tx = this.pr.querySelector('.tx'); this.caret = this.pr.querySelector('.caret'); this.send = this.pr.querySelector('.psend');
-    this.fanBox = D(r, 'abs', '', 'left:0;top:0;width:1080px;height:1920px;perspective:1600px');
-    this.sl = SLIDES.map((_, i) => slideWrap(this.fanBox, i, 540, 870));
-    this.badge = B(r, 540, 1140, 330, 96, 'badge', '01/10');
-    const CH6 = [['Design profissional', 'grid'], ['Textos', 'type'], ['Ícones', 'spark'], ['Paleta da sua marca', 'drop']];
-    const pos = [[300, 1150], [780, 1150], [300, 1255], [780, 1255]];
-    this.ch = CH6.map(([l, ic], i) => B(r, pos[i][0], pos[i][1], 450, 88, 'chip', `<span class="chk">${icon('check', 30, '#06281b', 3.4)}</span><span>${l}</span>`, 'justify-content:center'));
-    const sw = D(this.ch[3], '', '', 'display:flex;gap:6px;margin-left:4px');
-    this.sws = ['#FF5A36', '#FFC93C', '#17153B', '#F6F1E7'].map(c => D(sw, '', '', `width:26px;height:26px;border-radius:50%;background:${c};border:2px solid rgba(255,255,255,.5)`));
+    const bw = this.bw = B(r, 540, 548, 940, 430, 'card', '', 'overflow:hidden');
+    D(bw, 'win-h', `<span class="d" style="background:#FF5F57"></span><span class="d" style="background:#FEBC2E"></span><span class="d" style="background:#28C840"></span><div class="url">${icon('link', 28, '#9fc0ff', 2.4)}<span class="u"></span></div>`);
+    this.url = bw.querySelector('.u'); this.urlBox = bw.querySelector('.url');
+    const site = this.site = D(bw, 'site');
+    D(site, 'abs', `<span style="width:38px;height:38px;border-radius:50%;background:${BRAND[0]};display:inline-block"></span><b>seusite</b>`, 'left:36px;top:22px;display:flex;align-items:center;gap:14px;font-size:30px;color:#17153B');
+    D(site, 'abs', 'Início&nbsp;&nbsp;&nbsp;Sobre&nbsp;&nbsp;&nbsp;Contato', 'right:40px;top:30px;font-size:22px;font-weight:700;color:#5a5870');
+    D(site, 'abs', `<div style="font-family:Anton;font-size:74px;line-height:.95;color:#17153B">IDEIAS QUE<br><span style="color:${BRAND[0]}">VIRAM POSTS</span></div><div style="font-size:24px;color:#5a5870;margin-top:14px;font-weight:600">Conteúdo com a sua cara, toda semana.</div><div style="margin-top:18px;display:inline-block;padding:12px 28px;border-radius:999px;background:${BRAND[0]};color:#fff;font-weight:800;font-size:24px">Saiba mais</div>`, 'left:36px;top:84px;width:520px');
+    const ph = D(site, 'abs', '', 'right:36px;top:84px;width:300px;height:220px;border-radius:24px;overflow:hidden;border:6px solid #FFC93C');
+    canvasEl(ph, landscape(300, 220, PAL.gold, 61), 'display:block');
+    this.scan = D(site, 'scan', '', 'left:0;right:0');
+    this.sb = B(site, 470, 167, 560, 76, 'chip', '', 'background:rgba(10,12,28,.88);justify-content:center;font:700 26px JetBrains Mono;letter-spacing:2px;color:#5CFFB0');
+    this.blank = D(bw, 'abs', `<div style="display:flex;align-items:center;gap:16px;font:600 30px JetBrains Mono;color:#59618a">${icon('paste', 40, '#59618a', 2)}cole o link do seu site</div>`, 'left:0;right:0;top:96px;bottom:0;display:flex;align-items:center;justify-content:center;background:#0f1326');
+    this.menu = B(bw, 360, 160, 230, 76, 'chip', `${icon('paste', 32, '#fff', 2.2)}Colar`, 'background:#2f7bff;font-size:32px;justify-content:center;box-shadow:0 20px 40px rgba(0,0,0,.5)');
+    this.cur = cursor(bw);
+    // painel DNA
+    const dn = this.dn = B(r, 540, 1068, 940, 520, 'card');
+    D(dn, 'abs kicker', `<span style="display:inline-block;vertical-align:-6px;margin-right:12px">${SPARK_GRAD(32, 'sgD')}</span>DNA DA SUA MARCA`, 'left:44px;top:34px;font-size:24px;color:#cfd6f5');
+    this.r1 = D(dn, 'dna-row', '<div class="dna-lab">TOM DE VOZ</div>', 'top:92px');
+    this.tones = ['Direto', 'Leve', 'Confiante'].map(x => D(this.r1, 'chip', x, 'height:68px;font-size:30px;padding:0 24px'));
+    this.r2 = D(dn, 'dna-row', '<div class="dna-lab">CORES</div>', 'top:226px');
+    this.sws = BRAND.map(c => D(this.r2, 'swatch', `<span>${c}</span>`, `background:${c}`));
+    this.r3 = D(dn, 'dna-row', '<div class="dna-lab">FONTES</div>', 'top:376px');
+    this.fonts = [["'Anton'", 'normal'], ["'Instrument Serif'", 'italic'], ["'Inter Tight'", 'normal']].map(([f, st]) => D(this.r3, 'fontbox', 'Aa', `font-family:${f};font-style:${st};font-weight:800`));
     // tempos
-    this.tType0 = W(45); this.tType1 = WE(47) + .05; this.tSend = W(48) + .05;
-    for (let i = 0; i < PROMPT1.length; i += 2) sfx(mix(this.tType0, this.tType1, i / PROMPT1.length), 'key', .35);
-    sfx(this.tSend, 'click', .8); sfx(this.tSend + .05, 'whoosh', .6);
-    this.tSpawn = W(52) - .1;
-    for (let i = 0; i < 10; i++) sfx(this.tSpawn + i * .1, 'pop', .32 + i * .02);
-    sfx(W(55) - .02, 'boom', .75); shake(W(55), 10);
-    sfx(W(58) - .15, 'whoosh', .6);
-    this.tCh = [W(58), W(60), W(61), W(63)];
-    this.tCh.forEach(x => sfx(x, 'click', .8));
-    sfx(W(63) + .1, 'shimmer', .6); sfx(W(68) - .1, 'ding', .5);
+    this.tClick = W(34); this.tPaste = W(36) - .02; this.tScan = W(41) - .05; this.tScanEnd = W(45) + .15;
+    sfx(this.tClick, 'click', .8); sfx(this.tClick + .06, 'pop', .4);
+    sfx(this.tPaste, 'click', .9); sfx(this.tPaste + .03, 'pop', .7);
+    sfx(this.tScan, 'scan', .8); sfx(this.tScan + .6, 'scan', .5);
+    for (let x = this.tScan + .1; x < this.tScanEnd - .05; x += .15) sfx(x, 'tick', .28);
+    sfx(this.tScanEnd, 'ding', .55);
+    sfx(W(44) - .25, 'whoosh', .7);
+    [W(46), W(46) + .14, W(48)].forEach(x => sfx(x, 'pop', .6));
+    this.sws.forEach((_, i) => sfx(W(49) + i * .07, 'pop', .5));
+    this.fonts.forEach((_, i) => sfx(W(51) + i * .08, 'click', .7));
+    sfx(W(51) + .4, 'ding', .5);
   },
   update(t) {
-    // prompt
-    const up = E.io(P(t, this.tSend + .1, .45));
-    A(this.pr, t, this.start, { from: .85, dy: 50, ease: E.out, y: -200 * up, s: mix(1, .88, up) });
-    const n = Math.floor(PROMPT1.length * P(t, this.tType0, this.tType1 - this.tType0));
-    this.tx.innerHTML = n > 0 ? PROMPT1.slice(0, n) : '<span class="ph">Descreva o que você quer criar…</span>';
-    this.caret.style.opacity = (t > this.tSend || Math.floor(t * 3) % 2 === 0) ? 1 : 0;
-    const press = t > this.tSend - .06 && t < this.tSend + .1 ? .85 : 1;
-    this.send.style.transform = `scale(${press})`;
-    // slides: leque → coverflow
-    const toFlow = E.io(P(t, W(57) - .1, .6));
-    const c = 1.4 + Math.max(0, t - W(58)) * .52;
-    const spawnCount = Math.min(10, Math.max(0, Math.floor((t - this.tSpawn) / .1) + 1));
+    A(this.bw, t, this.start, { from: .9, dy: -60, ease: E.out });
+    const pasted = t >= this.tPaste;
+    this.url.textContent = pasted ? URL1 : '';
+    const gl = pasted ? Math.exp(-(t - this.tPaste) * 4) : 0;
+    this.urlBox.style.boxShadow = gl > .02 ? `0 0 0 ${(3 + gl * 5).toFixed(1)}px rgba(91,155,255,${(.4 + gl * .5).toFixed(2)})` : (t >= this.tClick ? '0 0 0 3px rgba(91,155,255,.45)' : 'none');
+    this.blank.style.opacity = (1 - P(t, this.tPaste + .08, .25)).toFixed(3);
+    const mOn = t >= this.tClick + .05 && t < this.tPaste + .1;
+    tf(this.menu, { s: mOn ? mix(.6, 1, E.back(P(t, this.tClick + .05, .2))) : 1, op: mOn ? 1 : 0 });
+    moveCursor(this.cur, t, [[this.start + .1, 760, 300], [this.tClick - .02, 440, 52], [this.tPaste - .15, 380, 165]], [this.tClick, this.tPaste], [this.start + .05, this.tPaste + .5]);
+    // leitura do site
+    const sp = P(t, this.tScan, this.tScanEnd - this.tScan);
+    this.scan.style.top = (Math.abs(Math.sin(sp * Math.PI * 1.5)) * 320).toFixed(1) + 'px';
+    this.scan.style.opacity = sp > 0 && sp < 1 ? 1 : 0;
+    A(this.sb, t, this.tScan, { from: .8, dy: 20, out: this.tScanEnd + .5, oy: -20 });
+    const pct = Math.round(100 * E.io(sp));
+    this.sb.textContent = pct >= 100 ? 'MARCA LIDA ✓' : `LENDO A SUA MARCA… ${pct}%`;
+    // DNA
+    A(this.dn, t, W(44) - .1, { dy: 120, from: .92, ease: E.out });
+    A(this.r1, t, W(46) - .08, { dx: -40, from: 1, ease: E.out });
+    [W(46), W(46) + .14, W(48)].forEach((x, i) => A(this.tones[i], t, x, { from: .5, d: .35 }));
+    A(this.r2, t, W(49) - .08, { dx: -40, from: 1, ease: E.out });
+    this.sws.forEach((e, i) => A(e, t, W(49) + i * .07, { from: 0, d: .35, r0: -30 }));
+    A(this.r3, t, W(51) - .08, { dx: -40, from: 1, ease: E.out });
+    this.fonts.forEach((e, i) => A(e, t, W(51) + i * .08, { from: .3, d: .35 }));
+  }
+});
+
+/* ---------- 6. O MAIS INSANO (capítulo 2) ---------- */
+scene({
+  start: W(52) - .05, end: W(59) - .02, cut: true, mood: [.3, .6, 1, .7, .1],
+  build(r) {
+    this.a = R(r, 520, 'hl-small', 'O mais', 'font-size:130px;letter-spacing:-2px;text-transform:none');
+    const gl = R(r, 668, 'anton', glitchWord('INSANO'), 'font-size:310px;');
+    this.b = gl; this.glC = gl.querySelectorAll('.gl')[0]; this.glM = gl.querySelectorAll('.gl')[1];
+    this.c = R(r, 1000, 'serif', 'é o seguinte', 'font-size:120px;color:#fff');
+    this.ar = B(r, 540, 1245, 120, 120, '', icon('chev', 120, '#FFC83D', 2.6));
+    sfx(this.start + .02, 'riser', .8);
+    sfx(W(55) - .02, 'boom', .9); sfx(W(55), 'glitch', .8); shake(W(55), 18); flash(W(55), .3);
+    sfx(W(56), 'whoosh', .5);
+  },
+  update(t) {
+    A(this.a, t, W(53) - .05, { dy: 50, from: .8, ease: E.out });
+    stampIn(this.b, t, W(55) - .08, { r: 0, from: 1.9, d: .2 });
+    const g = t > W(55) - .1 ? Math.exp(-(t - W(55) + .1) * 5) + .15 * (Math.sin(t * 37) > .92 ? 1 : 0) : 0;
+    const j = Math.sin(t * 97) * 12 * g;
+    this.glC.style.transform = `translate(${(-16 * g + j).toFixed(1)}px,0)`; this.glC.style.opacity = g > .02 ? .9 : 0;
+    this.glM.style.transform = `translate(${(16 * g - j).toFixed(1)}px,0)`; this.glM.style.opacity = g > .02 ? .9 : 0;
+    A(this.c, t, W(56), { dy: 40, from: .85, ease: E.out });
+    A(this.ar, t, W(58), { dy: -30, from: .5, y: Math.abs(Math.sin((t - W(58)) * 7)) * 22 });
+  }
+});
+
+/* ---------- 7. CRIA CAMPANHAS INTEIRAS COM A CARA DA SUA MARCA ---------- */
+scene({
+  start: W(59) - .02, end: W(69) - .05, mood: [1, .8, .3, .5, .2],
+  build(r) {
+    this.kick = R(r, 350, 'kicker', 'SUA CAMPANHA');
+    this.fanBox = D(r, 'abs', '', 'left:0;top:0;width:1080px;height:1920px;perspective:1600px');
+    this.sl = SLIDES.map((_, i) => slideWrap(this.fanBox, i, 540, 800));
+    this.badge = B(r, 540, 1110, 620, 96, 'badge', '01/10');
+    this.dna = B(r, 540, 1250, 700, 100, 'chip', `${SPARK_GRAD(40, 'sgC')}<span>DNA da marca aplicado</span><span style="display:flex;gap:6px">${BRAND.map(c => `<i style="width:26px;height:26px;border-radius:50%;background:${c};border:2px solid rgba(255,255,255,.5);display:block"></i>`).join('')}</span>`, 'justify-content:center');
+    this.tSpawn = W(60) - .1;
+    for (let i = 0; i < 10; i++) sfx(this.tSpawn + i * .06, 'pop', .3 + i * .02);
+    sfx(W(62) - .02, 'boom', .8); shake(W(62), 10);
+    sfx(W(64) - .15, 'whoosh', .6); sfx(W(65), 'shimmer', .7);
+    sfx(W(67) - .05, 'click', .8); sfx(W(68) + .05, 'ding', .5);
+  },
+  update(t) {
+    A(this.kick, t, this.start, { dy: 20, from: .9 });
+    const toFlow = E.io(P(t, W(64) - .1, .5));
+    const c = 1.3 + Math.max(0, t - W(65)) * .7;
     this.sl.forEach((w, i) => {
-      const t0 = this.tSpawn + i * .1, k = E.back(P(t, t0, .5)), kk = P(t, t0, .12);
+      const t0 = this.tSpawn + i * .06, k = E.back(P(t, t0, .45)), kk = P(t, t0, .1);
       const a = (i - 4.5) * 8.5, fx = (i - 4.5) * 64, fy = Math.pow(Math.abs(i - 4.5), 2) * 5.5;
       const o = i - c, ao = Math.abs(o);
       const cx = Math.sign(o) * (ao < 1 ? ao * 230 : 230 + (ao - 1) * 120), cz = -Math.min(ao, 4) * 150, cry = clamp(-o * 40, -58, 58);
@@ -532,341 +601,252 @@ scene({
       const sc = mix(.62, mix(.84, .7, clamp(ao / 3)), toFlow);
       const fade = toFlow > 0 ? mix(1, clamp(1.3 - (ao - 2.2) * .7), toFlow) : 1;
       w.style.zIndex = String(toFlow > .5 ? 100 - Math.round(ao * 10) : i);
-      tf(w, { x: x * k + 0, y: mix(-300, y, k), z: cz * toFlow, r: rot * k, ry: cry * toFlow, s: sc * mix(.3, 1, k), op: kk * fade });
-      reveal(w, E.io(P(t, W(63) + i * .07, .45)));
+      tf(w, { x: x * k, y: mix(-300, y, k), z: cz * toFlow, r: rot * k, ry: cry * toFlow, s: sc * mix(.3, 1, k), op: kk * fade });
+      reveal(w, E.io(P(t, W(65) + i * .05, .4)));
     });
-    // ícones "pulam" em "ícones"
-    const ib = t > W(61) ? 1 + .35 * Math.exp(-(t - W(61)) * 6) * Math.abs(Math.sin((t - W(61)) * 14)) : 1;
-    if (this._ib !== ib) { this._ib = ib; this.fanBox.querySelectorAll('.sicon').forEach(e => e.style.transform = `scale(${ib.toFixed(3)})`); }
-    // contador
-    const bk = A(this.badge, t, this.tSpawn, { from: .5, dy: 20, out: W(57) - .1, oy: 40, os: .8 });
-    const cnt = spawnCount;
-    this.badge.textContent = t >= W(55) ? '10 SLIDES' : (String(Math.max(1, cnt)).padStart(2, '0') + '/10');
-    if (t >= W(55)) { const pk = 1 + .25 * Math.exp(-(t - W(55)) * 9); this.badge.style.transform += ` scale(${pk.toFixed(3)})`; }
-    this.ch.forEach((e, i) => A(e, t, this.tCh[i], { from: .6, dy: 30 }));
-    this.sws.forEach((e, i) => { const k = E.back(P(t, W(63) + .1 + i * .08, .35)); e.style.transform = `scale(${k.toFixed(3)})`; });
+    A(this.badge, t, this.tSpawn, { from: .5, dy: 20, out: W(64) - .1, oy: 40, os: .8 });
+    const cnt = Math.min(10, Math.max(1, Math.floor((t - this.tSpawn) / .06) + 1));
+    this.badge.textContent = t >= W(62) ? 'CAMPANHA INTEIRA' : (String(cnt).padStart(2, '0') + '/10');
+    if (t >= W(62)) { const pk = 1 + .25 * Math.exp(-(t - W(62)) * 9); this.badge.style.transform += ` scale(${pk.toFixed(3)})`; }
+    A(this.dna, t, W(66) - .05, { from: .6, dy: 30 });
   }
 });
 
-/* ---------- 7. O MAIS INSANO (capítulo 2) ---------- */
+/* ---------- 8. VOCÊ SÓ REVISA E POSTA ---------- */
 scene({
-  start: W(69) - .05, end: W(76) - .02, cut: true, mood: [.3, .6, 1, .7, .1],
+  start: W(69) - .05, end: W(74) - .08, mood: [.7, .6, .2, .3, 1],
   build(r) {
-    this.a = R(r, 520, 'hl-small', 'O mais', 'font-size:130px;letter-spacing:-2px;text-transform:none');
-    const gl = R(r, 668, 'anton', '', 'font-size:310px;');
-    gl.innerHTML = `<span class="glitch"><span class="gl" style="color:#00E5FF;mix-blend-mode:screen">INSANO</span><span class="gl" style="color:#FF2E8A;mix-blend-mode:screen">INSANO</span><span class="grad-r" style="position:relative">INSANO</span></span>`;
-    this.b = gl; this.glC = gl.querySelectorAll('.gl')[0]; this.glM = gl.querySelectorAll('.gl')[1];
-    this.c = R(r, 1000, 'serif', 'é o seguinte', 'font-size:120px;color:#fff');
-    this.ar = B(r, 540, 1245, 120, 120, '', icon('chev', 120, '#FFC83D', 2.6));
-    sfx(this.start + .02, 'riser', .8);
-    sfx(W(72) - .02, 'boom', .9); sfx(W(72), 'glitch', .8); shake(W(72), 18); flash(W(72), .3);
-    sfx(W(73), 'whoosh', .5);
-  },
-  update(t) {
-    A(this.a, t, W(70), { dy: 50, from: .8, ease: E.out });
-    stampIn(this.b, t, W(72) - .08, { r: 0, from: 1.9, d: .2 });
-    const g = t > W(72) - .1 ? Math.exp(-(t - W(72) + .1) * 5) + .15 * (Math.sin(t * 37) > .92 ? 1 : 0) : 0;
-    const j = Math.sin(t * 97) * 12 * g;
-    this.glC.style.transform = `translate(${(-16 * g + j).toFixed(1)}px,0)`; this.glC.style.opacity = g > .02 ? .9 : 0;
-    this.glM.style.transform = `translate(${(16 * g - j).toFixed(1)}px,0)`; this.glM.style.opacity = g > .02 ? .9 : 0;
-    A(this.c, t, W(73), { dy: 40, from: .85, ease: E.out });
-    A(this.ar, t, W(75), { dy: -30, from: .5, y: Math.abs(Math.sin((t - W(75)) * 7)) * 22 });
-  }
-});
-
-/* ---------- 8. ANALISA O PERFIL → ADAPTA ---------- */
-scene({
-  start: W(76) - .02, end: W(92) - .1, mood: [.9, .7, .2, .2, .7],
-  build(r) {
-    const pc = this.pc = B(r, 540, 615, 900, 520, 'card');
-    D(pc, 'abs avatar', 'VC', 'left:44px;top:44px;width:150px;height:150px;font-size:56px');
-    D(pc, 'abs', '@seu.perfil', 'left:224px;top:56px;font-weight:800;font-size:50px');
-    D(pc, 'abs', 'Criador de conteúdo', 'left:226px;top:122px;font-size:30px;color:#9AA6D6;font-weight:600');
-    D(pc, 'abs', '<b style="font-size:38px">248</b><br>posts', 'left:44px;top:224px;font-size:24px;color:#9AA6D6;line-height:1.15');
-    D(pc, 'abs', '<b style="font-size:38px">12,4 mil</b><br>seguidores', 'left:224px;top:224px;font-size:24px;color:#9AA6D6;line-height:1.15');
-    D(pc, 'abs', '<b style="font-size:38px">380</b><br>seguindo', 'left:470px;top:224px;font-size:24px;color:#9AA6D6;line-height:1.15');
-    [PAL.night, PAL.teal, PAL.gold].forEach((p, i) => { const w = D(pc, 'abs thumb', '', `left:${44 + i * 278}px;top:332px;width:258px;height:150px;border-width:2px`); canvasEl(w, landscape(258, 150, p, 50 + i), 'display:block'); });
-    this.scan = D(pc, 'scan');
-    this.brk = [[0, 0, 'top:-26px;left:-26px;border-top-width:8px;border-left-width:8px;border-top-left-radius:22px'], [0, 1, 'top:-26px;right:-26px;border-top-width:8px;border-right-width:8px;border-top-right-radius:22px'],
-      [1, 0, 'bottom:-26px;left:-26px;border-bottom-width:8px;border-left-width:8px;border-bottom-left-radius:22px'], [1, 1, 'bottom:-26px;right:-26px;border-bottom-width:8px;border-right-width:8px;border-bottom-right-radius:22px']]
-      .map(b => D(pc, 'brk', '', b[2]));
-    this.sl = R(r, 905, 'kicker', 'ANALISANDO PERFIL… 0%', 'color:#5CFFB0');
-    const tp = this.tp = B(r, 540, 1135, 900, 280, 'card');
-    D(tp, 'abs kicker', 'TOM DA AUDIÊNCIA', 'left:44px;top:34px;font-size:22px');
-    const eq = D(tp, 'abs eq', '', 'left:44px;top:100px'); this.eq = Array.from({ length: 11 }, () => D(eq, '', '<i></i>').firstChild);
-    eq.querySelectorAll('div').forEach(d => { d.style.display = 'flex'; d.style.alignItems = 'flex-end'; d.style.height = '140px'; });
-    const chips = [['Tom: direto e leve', '#B48CFF'], ['Público: criadores', '#5B9BFF'], ['Formato: carrossel', '#2BD99F']];
-    this.tc = chips.map(([l, c], i) => B(tp, 640, 66 + i * 76, 470, 64, 'chip', `<span style="width:16px;height:16px;border-radius:50%;background:${c};flex:none"></span>${l}`, 'font-size:28px;padding:0 22px'));
-    // fase "adapta"
-    this.mini = B(r, 540, 360, 560, 84, 'chip', `<span class="avatar" style="width:52px;height:52px;font-size:20px">VC</span>@seu.perfil<span class="chk" style="width:40px;height:40px">${icon('check', 26, '#06281b', 3.4)}</span>`, 'justify-content:center;font-size:32px');
-    this.bef = slideWrap(r, 2, 290, 790); this.aft = slideWrap(r, 2, 790, 790);
-    reveal(this.bef, 0);
-    this.lb1 = B(r, 290, 1078, 300, 50, 'kicker', 'ANTES', 'text-align:center'); this.lb2 = B(r, 790, 1078, 400, 50, 'kicker', 'ADAPTADO', 'text-align:center;color:#5CFFB0');
-    this.arr = B(r, 540, 790, 110, 110, '', icon('arrowR', 110, '#fff', 2.6));
-    this.tg = B(r, 540, 1210, 760, 120, 'card', '', 'border-radius:999px;display:flex;align-items:center;gap:28px;padding:0 24px 0 44px');
-    this.tg.innerHTML = `<span style="font-weight:800;font-size:38px;flex:1">Adaptação automática</span><div class="sw-track"><div class="sw-knob"></div></div>`;
-    this.trk = this.tg.querySelector('.sw-track'); this.knob = this.tg.querySelector('.sw-knob');
-    this.tScan = W(77);
-    sfx(this.tScan, 'scan', .8); sfx(this.tScan + .65, 'scan', .6);
-    for (let i = 0; i < 8; i++) sfx(this.tScan + i * .16, 'tick', .3);
-    sfx(W(81) - .1, 'ding', .55);
-    sfx(W(81) - .15, 'whoosh', .5);
-    [W(83), W(86), W(86) + .42].forEach(x => sfx(x, 'pop', .6));
-    sfx(W(88) - .15, 'whoosh', .8); sfx(W(90), 'whoosh', .5); sfx(W(91), 'click', 1); sfx(W(91) + .05, 'ding', .6);
-  },
-  update(t) {
-    const out1 = W(88) - .12;
-    A(this.pc, t, this.start, { from: .9, dy: 60, ease: E.out, out: out1, oy: -260, os: .6 });
-    const sp = P(t, this.tScan, 1.3);
-    this.scan.style.top = (Math.abs(Math.sin(sp * Math.PI * 1.5)) * 500).toFixed(1) + 'px';
-    this.scan.style.opacity = sp > 0 && sp < 1 ? 1 : 0;
-    this.brk.forEach((b, i) => { const k = E.back(P(t, this.tScan - .1, .4)); b.style.opacity = sp < 1 ? k : clamp(1 - P(t, this.tScan + 1.3, .3)); b.style.transform = `scale(${mix(1.4, 1, k)})`; });
-    A(this.sl, t, this.tScan, { dy: 20, from: .9, out: out1, oy: -100 });
-    const pct = Math.round(100 * E.io(sp));
-    this.sl.textContent = pct >= 100 ? 'PERFIL ANALISADO ✓' : `ANALISANDO PERFIL… ${pct}%`;
-    A(this.tp, t, W(81) - .1, { dy: 80, from: .9, ease: E.out, out: out1, oy: 300 });
-    this.eq.forEach((e, i) => { e.style.height = (24 + 110 * Math.abs(Math.sin(t * (4 + i * .37) + i * 1.3)) * clamp(P(t, W(81), .4))).toFixed(0) + 'px'; });
-    [W(83), W(86), W(86) + .42].forEach((x, i) => A(this.tc[i], t, x, { dx: 60, from: .7 }));
-    A(this.mini, t, W(88), { dy: -40, from: .8 });
-    A(this.bef, t, W(88) + .05, { dx: -160, s: .86, from: .7, ry: 10, ease: E.out });
-    A(this.arr, t, W(89), { dx: -40, from: .5, x: Math.sin(t * 6) * 8 });
-    A(this.aft, t, W(90) - .05, { dx: 160, s: .86, from: .7, ry: -10, ease: E.out });
-    reveal(this.aft, E.io(P(t, W(91), .45)));
-    A(this.lb1, t, W(88) + .2, { dy: 20 }); A(this.lb2, t, W(91) + .2, { dy: 20 });
-    A(this.tg, t, W(90) + .1, { dy: 60, from: .9 });
-    const on = E.back(P(t, W(91), .3));
-    this.knob.style.transform = `translateX(${(on * 66).toFixed(1)}px)`;
-    this.trk.style.background = on > .5 ? '#2BD99F' : 'rgba(255,255,255,.18)';
-  }
-});
-
-/* ---------- 9 + 10. EU DIGITEI → 11 SEGUNDOS → RESULTADO (capítulo 3) ---------- */
-const PROMPT2 = ['cria', 'um', 'carrossel', 'sobre', 'produtividade', 'pra', 'criadores'];
-scene({
-  start: W(92) - .1, end: W(109) - .05, cut: true, mood: [1, .9, .2, .3, .3],
-  build(r) {
-    const ch = this.ch = B(r, 540, 850, 940, 980, 'card chat');
-    D(ch, 'chat-h', `${SPARK_GRAD(52, 'sg4')}<span class="nm">Gemini</span><span class="mchip">2.5 Pro</span><span style="flex:1"></span>${icon('dots', 44, '#9AA6D6')}`);
-    this.greet = D(ch, 'abs', '<div class="grad" style="font-weight:800;font-size:76px;letter-spacing:-2px">Olá, criador</div><div style="font-size:36px;color:#8E98C2;margin-top:10px;font-weight:600">O que vamos criar hoje?</div>', 'left:60px;top:300px;width:820px');
-    this.sug = D(ch, 'abs', [['image', 'Criar imagem', '#7FB0FF'], ['video', 'Gerar vídeo', '#B48CFF'], ['grid', 'Carrossel', '#FF7AC2']]
-      .map(([ic, l, c]) => `<div class="chip" style="height:84px;font-size:32px">${icon(ic, 36, c, 2.4)}${l}</div>`).join(''), 'left:60px;top:560px;width:820px;display:flex;flex-wrap:wrap;gap:18px');
-    this.ub = D(ch, 'ubub', PROMPT2.join(' '), 'top:160px');
-    this.think = D(ch, 'abs', `<span style="display:inline-block;vertical-align:middle;margin-right:16px">${SPARK_GRAD(46, 'sg5')}</span><span class="grad" style="font-weight:700;font-size:36px;vertical-align:middle">Criando seu carrossel…</span>`, 'left:44px;top:380px');
-    this.thinkSpk = this.think.querySelector('span');
-    // resultado
-    this.res = D(ch, 'abs', '', 'left:0;top:0;width:940px;height:980px');
-    this.cover = slideWrap(this.res, 0, 300, 600); reveal(this.cover, 1);
-    this.strip = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i, k) => { const w = slideWrap(this.res, i, 600 + (k % 3) * 110, 440 + Math.floor(k / 3) * 138); reveal(w, 1); return w; });
-    this.done = D(this.res, 'abs chip', `<span class="chk" style="width:40px;height:40px">${icon('check', 26, '#06281b', 3.4)}</span>10 slides prontos`, 'left:520px;top:840px;height:72px;font-size:30px;padding:0 24px');
-    // caixa de digitação
-    this.inp = D(ch, 'abs prompt', `<div class="ptxt" style="font-size:36px"><span class="pin" style="display:inline-block"><span class="tx"></span><span class="caret" style="height:42px"></span></span></div><div class="psend" style="width:80px;height:80px">${icon('send', 36, '#fff', 2.4)}</div>`, 'left:30px;top:850px;width:880px;height:106px;border-radius:60px');
-    this.tx = this.inp.querySelector('.tx'); this.caret = this.inp.querySelector('.caret'); this.sendB = this.inp.querySelector('.psend');
-    this.pin = this.inp.querySelector('.pin'); this.pbox = this.inp.querySelector('.ptxt');
-    // cronômetro
-    this.wt = B(r, 540, 820, 520, 520, 'watch', `<svg class="abs" style="left:0;top:0" width="520" height="520" viewBox="0 0 520 520"><circle cx="260" cy="260" r="228" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="22"/><circle class="arc" cx="260" cy="260" r="228" fill="none" stroke="url(#wg)" stroke-width="22" stroke-linecap="round" transform="rotate(-90 260 260)" stroke-dasharray="1432.6" stroke-dashoffset="1432.6"/><defs><linearGradient id="wg"><stop offset="0" stop-color="#5B9BFF"/><stop offset="1" stop-color="#FF7AC2"/></linearGradient></defs></svg><div class="wdig">00,0s</div><div class="wlab">GERANDO</div>`);
-    this.arc = this.wt.querySelector('.arc'); this.wdig = this.wt.querySelector('.wdig'); this.wlab = this.wt.querySelector('.wlab');
-    this.wbadge = B(r, 860, 410, 200, 70, 'chip', `${icon('clock', 34, '#FFC83D', 2.6)}11s`, 'justify-content:center;font-size:34px;font-family:JetBrains Mono');
-    // tempos
-    // a última palavra ("criadores.") arrasta o ponto final: termina de digitar antes, para enviar antes do cronômetro
-    this.te = i => i === 100 ? Math.min(WE(i), W(i) + .45) : WE(i);
-    this.tSend = this.te(100) + .09;
-    PROMPT2.forEach((w, j) => { const i = 94 + j; for (let c = 0; c < w.length; c += 2) sfx(mix(W(i), this.te(i), c / w.length), 'key', .3); });
-    sfx(this.tSend, 'click', .9); sfx(this.tSend + .04, 'whoosh', .5);
-    this.tW0 = W(101) - .05; this.tW1 = WE(103) - .05;
-    sfx(this.tW0 - .12, 'whoosh', .7);
-    for (let x = this.tW0 + .05; x < this.tW1; x += .075) sfx(x, 'tick', .4);
-    sfx(this.tW1, 'ding', .85);
-    this.tRes = W(107) - .02;
-    sfx(this.tRes - .03, 'boom', .9); shake(this.tRes, 14); flash(this.tRes, .35);
-    this.strip.forEach((_, k) => sfx(this.tRes + .1 + k * .045, 'pop', .25));
-  },
-  update(t) {
-    A(this.ch, t, this.start, { from: .9, dy: 80, ease: E.out });
-    // digitação sincronizada com a fala
-    let txt = '';
-    PROMPT2.forEach((w, j) => { const i = 94 + j; const k = P(t, W(i), Math.max(.05, this.te(i) - W(i))); const n = Math.round(w.length * k); if (n > 0) txt += (txt ? ' ' : '') + w.slice(0, n); });
-    const sent = t >= this.tSend;
-    this.tx.innerHTML = sent ? '<span class="ph">Pergunte qualquer coisa</span>' : (txt || '<span class="ph">Pergunte qualquer coisa</span>');
-    this.caret.style.opacity = (!sent && Math.floor(t * 3) % 2 === 0) || (txt && !sent) ? 1 : 0;
-    this.sendB.style.transform = `scale(${t > this.tSend - .06 && t < this.tSend + .1 ? .84 : 1})`;
-    // texto maior que a caixa: rola para mostrar o fim, como num app de verdade
-    const over = this.pin.offsetWidth - this.pbox.clientWidth;
-    this.pin.style.transform = over > 0 ? `translateX(${-over}px)` : '';
-    A(this.greet, t, this.start + .1, { dy: 20, from: .95, out: this.tSend, oy: -60 });
-    A(this.sug, t, this.start + .3, { dy: 30, from: .95, out: this.tSend, oy: 60 });
-    A(this.ub, t, this.tSend, { dy: 600, from: .7, ease: E.out, d: .45 });
-    const thinking = t >= this.tSend + .2 && t < this.tRes;
-    A(this.think, t, this.tSend + .25, { dy: 20, from: .9, out: this.tRes - .1, oy: -20 });
-    tf(this.thinkSpk, { r: t * 200, s: 1 + .1 * Math.sin(t * 9) });
-    // cronômetro
-    const wk = P(t, this.tW0, this.tW1 - this.tW0), sec = 11 * E.io(wk);
-    A(this.wt, t, this.tW0 - .1, { from: .5, d: .4, out: W(104) + .25, od: .35, os: .3, ox: 320, oy: -410 });
-    this.arc.setAttribute('stroke-dashoffset', (1432.6 * (1 - E.io(wk))).toFixed(1));
-    this.wdig.textContent = sec.toFixed(1).padStart(4, '0').replace('.', ',') + 's';
-    this.wlab.textContent = wk >= 1 ? 'PRONTO' : 'GERANDO';
-    if (wk >= 1) this.wt.style.transform += ` scale(${(1 + .12 * Math.exp(-(t - this.tW1) * 9)).toFixed(3)})`;
-    A(this.wbadge, t, W(104) + .5, { from: .5 });
-    // resultado
-    this.res.style.opacity = t >= this.tRes ? 1 : 0;
-    this.inp.style.opacity = (1 - P(t, this.tRes - .1, .25)).toFixed(3);
-    A(this.cover, t, this.tRes, { from: .3, s: .88, d: .5, r0: -10 });
-    this.strip.forEach((w, k) => A(w, t, this.tRes + .1 + k * .045, { from: .2, s: .25, d: .4 }));
-    A(this.done, t, this.tRes + .5, { dy: 20, from: .8 });
-  }
-});
-
-/* ---------- 11. PRONTO PRA POSTAR ---------- */
-scene({
-  start: W(109) - .05, end: W(115) - .05, mood: [.7, .6, .2, .3, 1],
-  build(r) {
-    const ph = this.ph = B(r, 540, 870, 532, 1010, 'phone');
+    const ph = this.ph = B(r, 540, 850, 532, 1010, 'phone');
     const sc = D(ph, 'screen'); D(ph, 'notch');
     D(sc, 'post-h', `<span class="ring" style="display:inline-block"><span class="avatar" style="width:60px;height:60px;font-size:26px;border:3px solid #000">G</span></span><span style="flex:1">gabriel_km_1</span>${icon('dots', 36, '#fff')}`);
     const md = D(sc, 'media'); this.track = D(md, 'abs', '', 'left:0;top:0;width:4000px;height:620px');
-    this.ps = [0, 1, 2, 3, 4].map(i => { const w = slideWrap(this.track, i, 248 + i * 496, 310); reveal(w, 1); w.style.transform = 'scale(1.24)'; w.querySelectorAll('.slide').forEach(s => { s.style.borderRadius = '0'; s.style.boxShadow = 'none'; }); return w; });
+    this.ps = [0, 1, 2, 3].map(i => { const w = slideWrap(this.track, i, 248 + i * 496, 310); reveal(w, 1); w.style.transform = 'scale(1.24)'; w.querySelectorAll('.slide').forEach(s => { s.style.borderRadius = '0'; s.style.boxShadow = 'none'; }); return w; });
     D(sc, 'acts', `${icon('heart', 48, '#fff', 2)}${icon('comment', 48, '#fff', 2)}${icon('send', 46, '#fff', 2)}<span style="flex:1"></span>${icon('bookmark', 46, '#fff', 2)}`);
     this.dots = D(sc, 'pdots', Array(10).fill('<i></i>').join('')).querySelectorAll('i');
     D(sc, 'pcap', '<b>gabriel_km_1</b> 7 hábitos de produtividade pra criadores ✨ Salva esse e manda pro seu amigo criador.');
-    this.st = B(r, 540, 700, 780, 180, 'stamp green', 'PRONTO PRA POSTAR', 'font-size:84px');
-    this.bd = B(r, 540, 1265, 600, 100, 'pill-big', `<span class="chk">${icon('check', 30, '#06281b', 3.4)}</span><span>SEM EDITAR NADA</span>`, 'background:#121a33');
-    this.swipes = [W(109) + .35, W(111) - .05, W(112), W(113) + .1];
+    this.rv = B(r, 540, 1262, 470, 96, 'pill-big', `${icon('pen', 38, '#FFC93C', 2.4)}<span>SÓ REVISAR</span>`, 'background:#121a33');
+    this.st = B(r, 540, 760, 800, 180, 'stamp green', 'REVISA E POSTA', 'font-size:90px');
+    this.swipes = [W(69) + .2, W(71) + .15];
     this.swipes.forEach(x => sfx(x, 'swipe', .5));
-    sfx(W(111) + .02, 'stamp', 1); shake(W(111) + .05, 14);
-    sfx(W(114), 'pop', .8); sfx(W(114) + .02, 'ding', .6);
+    sfx(W(71) - .05, 'pop', .7);
+    sfx(W(73) - .03, 'stamp', 1); shake(W(73), 14); sfx(W(73) + .25, 'ding', .55);
   },
   update(t) {
-    A(this.ph, t, this.start, { from: .8, dy: 260, rx0: 30, ease: E.out, d: .6, ry: Math.sin(t * 1.3) * 5, y: Math.sin(t * 1.8) * 8 });
-    let pos = 0; this.swipes.forEach(x => { pos += E.io(P(t, x, .32)); });
+    A(this.ph, t, this.start, { from: .8, dy: 260, rx0: 30, ease: E.out, d: .55, ry: Math.sin(t * 1.3) * 5, y: Math.sin(t * 1.8) * 8 });
+    let pos = 0; this.swipes.forEach(x => { pos += E.io(P(t, x, .3)); });
     this.track.style.transform = `translateX(${(-pos * 496).toFixed(1)}px)`;
     const cur = Math.round(pos); this.dots.forEach((d, i) => d.style.background = i === cur ? '#4C8DFF' : '#555');
-    stampIn(this.st, t, W(111) - .05, { r: -6 });
-    A(this.bd, t, W(114) - .05, { from: .5, dy: 30 });
+    A(this.rv, t, W(71) - .08, { from: .5, dy: 30 });
+    stampIn(this.st, t, W(73) - .1, { r: -6 });
   }
 });
 
-/* ---------- 12. 3 PASSOS (capítulo 4) ---------- */
+/* ---------- 9. E AGORA ELA FAZ VÍDEO TAMBÉM (capítulo 3) ---------- */
 scene({
-  start: W(115) - .05, end: W(137) - .05, cut: true, mood: [1, .6, .4, .6, .5],
+  start: W(74) - .08, end: W(80) - .06, cut: true, mood: [.4, .9, 1, .5, .2],
+  build(r) {
+    this.a = R(r, 450, 'hl-small', 'E agora ela', 'font-size:110px;letter-spacing:-2px;text-transform:none');
+    this.pb = B(r, 540, 735, 250, 250, '', `<div style="width:250px;height:250px;border-radius:50%;background:linear-gradient(135deg,#FF5A36,#FF2E8A);display:flex;align-items:center;justify-content:center;box-shadow:0 30px 80px rgba(255,60,90,.5)"><div style="margin-left:18px">${icon('play', 120, '#fff', 2)}</div></div>`);
+    const gl = R(r, 900, 'anton', glitchWord('FAZ VÍDEO', 'grad-r'), 'font-size:230px;');
+    this.b = gl; this.glC = gl.querySelectorAll('.gl')[0]; this.glM = gl.querySelectorAll('.gl')[1];
+    this.c = R(r, 1140, 'serif grad', 'também', 'font-size:140px;line-height:1.1');
+    sfx(this.start + .02, 'riser', .6);
+    sfx(W(77) - .08, 'pop', .9);
+    sfx(W(78) - .02, 'boom', .95); sfx(W(78), 'glitch', .7); shake(W(78), 16); flash(W(78), .3);
+    sfx(W(79), 'whoosh', .5);
+  },
+  update(t) {
+    A(this.a, t, W(75) - .08, { dy: 50, from: .8, ease: E.out });
+    A(this.pb, t, W(77) - .12, { from: 0, d: .4, r0: -90, r: 0, s: 1 + .04 * Math.sin(t * 8) });
+    stampIn(this.b, t, W(78) - .08, { r: 0, from: 1.9, d: .2 });
+    const g = t > W(78) - .1 ? Math.exp(-(t - W(78) + .1) * 5) : 0;
+    const j = Math.sin(t * 97) * 12 * g;
+    this.glC.style.transform = `translate(${(-16 * g + j).toFixed(1)}px,0)`; this.glC.style.opacity = g > .02 ? .9 : 0;
+    this.glM.style.transform = `translate(${(16 * g - j).toFixed(1)}px,0)`; this.glM.style.opacity = g > .02 ? .9 : 0;
+    A(this.c, t, W(79) - .05, { dy: 40, from: .85, ease: E.out });
+  }
+});
+
+/* ---------- 10. MANDA FOTOS → DEVOLVE VÍDEO VERTICAL COM MÚSICA ---------- */
+scene({
+  start: W(80) - .06, end: W(92) - .05, mood: [.6, .9, .5, .8, .3],
+  build(r) {
+    this.lab = R(r, 350, 'kicker', 'FOTOS  →  VÍDEO');
+    const pals = [PAL.gold, PAL.teal, PAL.sunset];
+    this.photos = pals.map((p, i) => {
+      const w = B(r, 230 + i * 310, 720, 270, 340, 'thumb', '', 'border-radius:28px');
+      canvasEl(w, landscape(270, 340, p, 70 + i), 'display:block');
+      D(w, 'abs', `FOTO ${i + 1}`, 'left:16px;top:14px;font:800 20px JetBrains Mono;letter-spacing:2px;color:#fff;background:rgba(0,0,0,.5);padding:6px 12px;border-radius:10px');
+      return w;
+    });
+    const pn = this.pn = B(r, 540, 860, 470, 900, 'phone');
+    const sc = D(pn, 'screen');
+    this.fr = pals.map((p, i) => canvasEl(sc, landscape(434, 864, p, 80 + i), 'position:absolute;left:0;top:0;width:434px;height:864px'));
+    D(pn, 'notch');
+    const bars = D(sc, 'abs', '', 'left:22px;right:22px;top:76px;height:8px;display:flex;gap:8px;z-index:3');
+    this.bars = [0, 1, 2].map(() => D(bars, '', '<i style="display:block;height:8px;width:0;background:#fff;border-radius:4px"></i>', 'flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden').firstChild);
+    this.ov = D(sc, 'abs', `<div class="vo1" style="display:inline-block;background:${BRAND[0]};color:#fff;font-family:Anton;font-size:66px;padding:6px 18px;line-height:1">SUA MARCA</div><br><div class="vo2" style="display:inline-block;background:${BRAND[1]};color:${BRAND[2]};font-family:Anton;font-size:66px;padding:6px 18px;line-height:1;margin-top:10px">EM VÍDEO</div>`, 'left:28px;top:520px;z-index:3');
+    this.vo = [this.ov.querySelector('.vo1'), this.ov.querySelector('.vo2')];
+    const eq = D(sc, 'abs', '', 'left:28px;right:28px;bottom:44px;height:80px;display:flex;align-items:flex-end;gap:9px;z-index:3');
+    this.eq = Array.from({ length: 14 }, () => D(eq, '', '', 'flex:1;border-radius:6px;background:rgba(255,255,255,.9);height:10px'));
+    this.vb = B(r, 905, 520, 230, 96, 'chip', `${icon('chev', 34, '#fff', 3)}9:16`, 'justify-content:center;font:800 40px JetBrains Mono;background:#2f7bff;box-shadow:0 20px 40px rgba(47,123,255,.45)');
+    this.mu = B(r, 175, 1150, 290, 96, 'chip', `${icon('note', 40, '#FFC93C', 2.4)}MÚSICA`, 'justify-content:center;font-size:34px');
+    const ncol = ['#FFC93C', '#FF7AC2', '#7FB0FF'];
+    this.notes = Array.from({ length: 7 }, (_, i) => ({ e: B(r, i % 2 ? 830 : 250, 1100, 64, 64, '', icon('note', 64, ncol[i % 3], 2.4)), d: i * .12, x: (i % 2 ? 1 : -1) * (20 + i * 14) }));
+    // tempos
+    this.tP = [W(81) - .08, W(81) + .12, W(83) - .02];
+    this.tP.forEach(x => sfx(x, 'pop', .6));
+    this.tFly = W(86) - .12;
+    sfx(this.tFly - .05, 'whoosh', .8);
+    sfx(W(88) - .02, 'boom', .8); shake(W(88), 10); flash(W(88), .2);
+    sfx(W(89) - .02, 'stamp', .7);
+    sfx(W(91) - .03, 'shimmer', .8); sfx(W(91) + .02, 'ding', .5);
+  },
+  update(t) {
+    A(this.lab, t, this.start, { dy: 20, from: .9 });
+    const fly = E.io(P(t, this.tFly, .45));
+    this.photos.forEach((p, i) => {
+      const k = A(p, t, this.tP[i], { from: .4, dy: 120, r0: (i - 1) * 20, r: (i - 1) * 7, d: .4 });
+      if (fly > 0) tf(p, { x: (540 - (230 + i * 310)) * fly, y: 140 * fly, r: (i - 1) * 7 * (1 - fly), s: mix(1, .35, fly), op: 1 - fly });
+    });
+    A(this.pn, t, this.tFly + .1, { from: .55, dy: 160, ease: E.out, d: .5, ry: Math.sin(t * 1.3) * 4 });
+    // o vídeo "toca": troca de foto a cada ~0,75 s com zoom lento
+    const pt = Math.max(0, t - this.tFly - .3), seg = .75, idx = Math.min(2, Math.floor(pt / seg));
+    this.fr.forEach((c, i) => {
+      const loc = pt - i * seg;
+      const op = i < idx ? 1 : i === idx ? (i === 0 ? 1 : clamp(loc / .15)) : 0;
+      tf(c, { s: 1.05 + .12 * clamp(loc / 1.5), x: (i % 2 ? -1 : 1) * 14 * clamp(loc / 1.5), op });
+      c.style.zIndex = String(i);
+    });
+    this.bars.forEach((b, i) => { b.style.width = (100 * clamp((pt - i * seg) / seg)).toFixed(1) + '%'; });
+    this.vo.forEach((v, i) => A(v, t, this.tFly + .45 + i * .12, { dx: -80, from: 1, d: .35, ease: E.out }));
+    const mk = P(t, W(91) - .1, .3);
+    this.eq.forEach((e, i) => { e.style.height = (10 + 62 * mk * Math.abs(Math.sin(t * (5 + i * .43) + i * 1.7))).toFixed(0) + 'px'; });
+    A(this.vb, t, W(89) - .08, { from: .3, d: .35, r0: -20 });
+    A(this.mu, t, W(91) - .1, { from: .4, dx: -40 });
+    this.notes.forEach(n => {
+      const k = P(t, W(91) - .05 + n.d, 1.1);
+      tf(n.e, { x: n.x * k + Math.sin((t + n.d) * 6) * 14, y: -330 * E.out(k), s: mix(.4, 1, E.out(k)), r: Math.sin(t * 5 + n.d) * 15, op: k > 0 ? 1 - k * k : 0 });
+    });
+  }
+});
+
+/* ---------- 11. 3 PASSOS: ENTRAR · LOGIN · COLAR O LINK (capítulo 4) ---------- */
+scene({
+  start: W(92) - .05, end: W(109) - .05, cut: true, mood: [1, .6, .4, .6, .5],
   build(r) {
     this.ti = R(r, 330, 'title3', '<span class="anton" style="font-size:160px">3 PASSOS</span><span class="serif grad" style="font-size:120px">simples</span>');
     this.simp = this.ti.querySelector('.serif');
-    const X = [240, 540, 840], L = ['ENTRAR', 'CONECTAR', 'ESCOLHER'];
+    const X = [240, 540, 840], L = ['ENTRAR', 'LOGIN', 'COLAR LINK'];
     this.ln = [B(r, 390, 575, 190, 8, 'line', '<i></i>').firstChild, B(r, 690, 575, 190, 8, 'line', '<i></i>').firstChild];
     this.nd = X.map((x, i) => B(r, x, 575, 100, 100, 'node', `<span>0${i + 1}</span>`));
-    this.nl = X.map((x, i) => B(r, x, 655, 260, 40, 'nlab', L[i]));
+    this.nl = X.map((x, i) => B(r, x, 655, 280, 40, 'nlab', L[i]));
     this.pn = [];
-    // passo 1: navegador
+    // passo 1: abrir o Pomelli
     const p1 = B(r, 540, 980, 940, 560, 'card'); this.pn.push(p1);
     D(p1, 'win-h', `<span class="d" style="background:#FF5F57"></span><span class="d" style="background:#FEBC2E"></span><span class="d" style="background:#28C840"></span><div class="url">${icon('lock', 28, '#8fe3b0', 2.4)}<span class="u"></span></div>`);
     this.url = p1.querySelector('.u');
-    D(p1, 'abs', `<div style="display:flex;align-items:center;gap:22px;justify-content:center">${SPARK_GRAD(84, 'sg6')}<span style="font-weight:800;font-size:72px;letter-spacing:-2px">Google AI Studio</span></div><div style="text-align:center;font-size:34px;color:#9AA6D6;margin-top:16px;font-weight:600">Crie com os modelos Gemini</div>`, 'left:0;top:170px;width:940px');
-    this.b1 = D(p1, 'abs btn', 'Começar a criar', 'left:270px;top:400px;width:400px;height:96px;background:linear-gradient(90deg,#4C8DFF,#9B7BFF)');
+    D(p1, 'abs', `<div class="pname" style="font-size:150px;letter-spacing:-5px">${pomelliWord()}</div><div style="text-align:center;font-size:34px;color:#9AA6D6;margin-top:10px;font-weight:700;display:flex;justify-content:center;gap:12px;align-items:center">${icon('flask', 34, '#FFD25A', 2.4)}Google Labs</div>`, 'left:0;top:140px;width:940px');
+    this.b1 = D(p1, 'abs btn', 'Começar', 'left:320px;top:420px;width:300px;height:92px;background:linear-gradient(90deg,#FF9F4A,#F2589E);color:#fff');
     this.cur1 = cursor(p1);
-    // passo 2: conta
+    // passo 2: login com a conta Google
     const p2 = B(r, 540, 980, 940, 560, 'card'); this.pn.push(p2);
-    D(p2, 'abs', '<div style="font-weight:800;font-size:56px;letter-spacing:-1px">Conectar conta</div><div style="font-size:30px;color:#9AA6D6;margin-top:8px;font-weight:600">Use a sua conta Google</div>', 'left:56px;top:56px');
+    D(p2, 'abs', '<div style="font-weight:800;font-size:56px;letter-spacing:-1px">Fazer login</div><div style="font-size:30px;color:#9AA6D6;margin-top:8px;font-weight:600">Use a sua conta Google</div>', 'left:56px;top:56px');
     const acc = D(p2, 'abs', '', 'left:56px;top:240px;width:828px;height:150px;border-radius:32px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:26px;padding:0 30px');
     acc.innerHTML = `<span class="avatar" style="width:92px;height:92px;font-size:40px">G</span><span style="flex:1"><div style="font-weight:800;font-size:38px">Sua conta</div><div style="font-size:28px;color:#9AA6D6;font-family:JetBrains Mono">voce@gmail.com</div></span><div class="sw-track"><div class="sw-knob"></div></div>`;
     this.trk2 = acc.querySelector('.sw-track'); this.knob2 = acc.querySelector('.sw-knob');
-    this.free = D(p2, 'abs', 'GRATUITA', 'left:56px;top:430px;padding:12px 26px;border-radius:14px;background:#18B26B;font:800 30px JetBrains Mono;letter-spacing:3px');
-    // passo 3: modelo
+    this.free = D(p2, 'abs', 'GRÁTIS', 'left:56px;top:430px;padding:12px 26px;border-radius:14px;background:#18B26B;font:800 30px JetBrains Mono;letter-spacing:3px');
+    // passo 3: colar o link do site
     const p3 = B(r, 540, 980, 940, 560, 'card'); this.pn.push(p3);
-    D(p3, 'abs kicker', 'MODELO', 'left:56px;top:50px');
-    this.sel = D(p3, 'abs sel', `<span class="sv">Gemini 2.5 Flash</span>${icon('chev', 44, '#fff', 2.6)}`, 'left:56px;top:104px;width:828px;height:110px');
-    this.sv = this.sel.querySelector('.sv');
-    this.dd = D(p3, 'abs', '', 'left:56px;top:236px;width:828px;height:270px;border-radius:26px;background:#0d1124;border:2px solid rgba(255,255,255,.14);padding:18px;box-shadow:0 30px 60px rgba(0,0,0,.5)');
-    this.o1 = D(this.dd, 'opt', '<span>Gemini 2.5 Flash</span><span style="font-size:26px;color:#9AA6D6;font-family:JetBrains Mono">rápido</span>', 'height:110px');
-    this.o2 = D(this.dd, 'opt', `<span>Gemini 2.5 Pro</span><span class="pk" style="display:flex;align-items:center;gap:10px"><span style="font:800 24px JetBrains Mono;padding:6px 12px;border-radius:10px;background:#2f7bff">PRO</span></span>`, 'height:110px;margin-top:12px');
+    D(p3, 'abs kicker', 'LINK DO SEU SITE', 'left:56px;top:56px');
+    this.inp = D(p3, 'abs prompt', `${icon('link', 40, '#9fc0ff', 2.4)}<div class="ptxt" style="font-size:40px"><span class="tx"></span></div>`, 'left:56px;top:120px;width:828px;height:120px');
+    this.tx3 = this.inp.querySelector('.tx');
+    this.b3 = D(p3, 'abs btn', `${SPARK_GRAD(40, 'sg9')}<span style="margin-left:14px">Criar DNA da marca</span>`, 'left:56px;top:300px;width:828px;height:110px;background:linear-gradient(90deg,#4C8DFF,#9B7BFF);color:#fff');
     this.cur3 = cursor(p3);
     // tempos
-    this.s1 = W(119) - .1; this.s2 = W(125) - .1; this.s3 = W(129) - .1; this.s4 = W(136) + .15;
-    sfx(this.start + .15, 'whoosh', .6); sfx(W(118), 'pop', .6);
+    this.s1 = W(94) - .12; this.s2 = W(97) - .1; this.s3 = W(104) - .05; this.s4 = WE(108) + .12;
+    this.c1 = WE(96) - .12; this.tPaste = W(105) + .08; this.tGo = W(108) - .02;
+    sfx(this.start + .15, 'whoosh', .6);
     [this.s1, this.s2, this.s3].forEach(x => sfx(x - .12, 'whoosh', .7));
-    for (let i = 0; i < 18; i += 2) sfx(this.s1 + .1 + i * .035, 'key', .3);
-    sfx(W(124) + .1, 'click', .9);
-    sfx(W(128), 'click', .9); sfx(W(128) + .04, 'ding', .45);
-    sfx(W(131), 'click', .7); sfx(W(136) - .05, 'click', .9); sfx(this.s4, 'ding', .8);
+    for (let i = 0; i < 7; i++) sfx(this.s1 + .1 + i * .05, 'key', .3);
+    sfx(this.c1, 'click', .9);
+    sfx(W(103), 'click', .9); sfx(W(103) + .04, 'ding', .45);
+    sfx(this.tPaste, 'click', .8); sfx(this.tPaste + .03, 'pop', .6);
+    sfx(this.tGo, 'click', 1); sfx(this.s4, 'ding', .8);
   },
   update(t) {
     A(this.ti, t, this.start + .05, { from: .7, dy: 40, ease: E.back });
-    A(this.simp, t, W(118) - .05, { from: .4, d: .4 });
+    A(this.simp, t, this.start + .35, { from: .4, d: .4 });
     const st = [this.s1, this.s2, this.s3, this.s4];
     this.nd.forEach((n, i) => {
       const active = t >= st[i] && t < st[i + 1], done = t >= st[i + 1];
-      A(n, t, this.start + .3 + i * .1, { from: 0, d: .4, s: active ? 1 + .06 * Math.sin(t * 8) : 1 });
+      A(n, t, this.start + .2 + i * .08, { from: 0, d: .4, s: active ? 1 + .06 * Math.sin(t * 8) : 1 });
       n.style.background = done ? '#2BD99F' : active ? '#2f7bff' : 'rgba(255,255,255,.1)';
       n.style.boxShadow = active ? '0 0 0 10px rgba(47,123,255,.25),0 0 40px rgba(47,123,255,.6)' : 'none';
       n.innerHTML = done ? icon('check', 50, '#06281b', 3.4) : `<span>0${i + 1}</span>`;
-      A(this.nl[i], t, this.start + .4 + i * .1, { dy: 20 });
+      A(this.nl[i], t, this.start + .3 + i * .08, { dy: 20 });
       this.nl[i].style.color = active ? '#fff' : done ? '#2BD99F' : '#9AA6D6';
     });
     this.ln[0].style.width = (100 * E.io(P(t, st[1] - .2, .3))) + '%';
     this.ln[1].style.width = (100 * E.io(P(t, st[2] - .2, .3))) + '%';
-    // painéis entram pela direita e saem pela esquerda
     this.pn.forEach((p, i) => {
-      const tin = st[i], tout = i < 2 ? st[i + 1] : 1e9;
-      const ki = E.out(P(t, tin, .45)), ko = E.in(P(t, tout - .05, .35));
+      const tin = i === 0 ? Math.min(st[0], this.start + .25) : st[i], tout = i < 2 ? st[i + 1] : 1e9;
+      const ki = E.out(P(t, tin, .4)), ko = E.in(P(t, tout - .05, .3));
       tf(p, { x: 520 * (1 - ki) - 520 * ko, op: clamp(P(t, tin, .15)) * (1 - ko), ry: -18 * (1 - ki) + 18 * ko, s: mix(.92, 1, ki) });
     });
     // passo 1
-    const u = 'aistudio.google.com'; const un = Math.round(u.length * P(t, this.s1 + .1, .65));
-    this.url.textContent = u.slice(0, un);
-    moveCursor(this.cur1, t, [[this.s1 + .5, 760, 520], [W(124) + .02, 500, 448]], [W(124) + .1], [this.s1 + .4, 1e9]);
-    this.b1.style.transform = `scale(${t > W(124) + .02 && t < W(124) + .2 ? .94 : 1})`;
+    const u = 'pomelli'; this.url.textContent = u.slice(0, Math.round(u.length * P(t, this.s1 + .1, .35)));
+    moveCursor(this.cur1, t, [[this.s1 + .2, 760, 520], [this.c1 - .05, 480, 466]], [this.c1], [this.s1 + .15, 1e9]);
+    this.b1.style.transform = `scale(${t > this.c1 - .04 && t < this.c1 + .14 ? .93 : 1})`;
     // passo 2
-    const on = E.back(P(t, W(128), .3));
+    const on = E.back(P(t, W(103), .3));
     this.knob2.style.transform = `translateX(${(on * 66).toFixed(1)}px)`; this.trk2.style.background = on > .5 ? '#2BD99F' : 'rgba(255,255,255,.18)';
-    A(this.free, t, W(128) + .05, { from: .5, d: .4 });
+    A(this.free, t, W(103) + .05, { from: .5, d: .4 });
     // passo 3
-    const open = t >= W(131) && t < W(136) + .1;
-    tf(this.dd, { op: open ? clamp(P(t, W(131), .15)) : 0, y: open ? -20 * (1 - E.out(P(t, W(131), .25))) : 0 });
-    const hov = t >= W(132) - .1;
-    this.o2.style.background = hov ? 'rgba(47,123,255,.22)' : 'transparent';
-    this.o2.style.boxShadow = hov ? 'inset 0 0 0 2px rgba(91,155,255,.7)' : 'none';
-    this.sv.innerHTML = t >= W(136) ? `Gemini 2.5 Pro <span style="color:#2BD99F">✓</span>` : 'Gemini 2.5 Flash';
-    this.sel.style.boxShadow = t >= W(136) ? '0 0 0 3px #2BD99F' : 'none';
-    moveCursor(this.cur3, t, [[this.s3 + .3, 700, 420], [W(131) - .1, 760, 170], [W(132), 600, 432], [W(136) - .1, 520, 420]], [W(131), W(136) - .05], [this.s3 + .25, 1e9]);
+    const pasted = t >= this.tPaste;
+    this.tx3.innerHTML = pasted ? URL1 : '<span class="ph">https://</span>';
+    const gl = pasted ? Math.exp(-(t - this.tPaste) * 4) : 0;
+    this.inp.style.boxShadow = gl > .02 ? `0 0 0 ${(3 + gl * 6).toFixed(1)}px rgba(91,155,255,${(.4 + gl * .5).toFixed(2)})` : 'none';
+    moveCursor(this.cur3, t, [[this.s3 + .15, 760, 420], [this.tPaste - .05, 520, 180], [this.tGo - .05, 600, 356]], [this.tPaste, this.tGo], [this.s3 + .1, 1e9]);
+    this.b3.style.transform = `scale(${t > this.tGo - .04 && t < this.tGo + .14 ? .95 : 1})`;
+    this.b3.style.boxShadow = t >= this.tGo ? '0 0 0 4px #2BD99F,0 0 50px rgba(43,217,159,.45)' : 'none';
   }
 });
 
-/* ---------- 13. COMECE A CRIAR ---------- */
+/* ---------- 12. SÓ UM DETALHE: POR ENQUANTO, SÓ EM INGLÊS ---------- */
 scene({
-  start: W(137) - .05, end: W(141) - .05, mood: [.8, 1, .6, .8, .6],
+  start: W(109) - .05, end: W(118) - .05, mood: [.4, .4, .7, 1, .2],
   build(r) {
-    this.big = B(r, 540, 820, 700, 700, '', SPARK_GRAD(700, 'sg7'), 'opacity:.25');
-    this.a = R(r, 560, 'anton', 'COMECE', 'font-size:290px;color:#fff');
-    this.b = R(r, 840, 'serif grad', 'a criar', 'font-size:250px;line-height:1');
-    const cols = ['#4285F4', '#EA4335', '#FBBC05', '#34A853', '#B48CFF', '#FF7AC2'];
-    const Rn = rng(7);
-    this.sp = Array.from({ length: 26 }, (_, i) => {
-      const a = (i / 26) * Math.PI * 2 + Rn() * .3, dist = 340 + Rn() * 260, size = 30 + Rn() * 50;
-      const e = B(r, 540, 900, size, size, '', icon('spark', size, cols[i % 6]));
-      return { e, a, dist, rot: Rn() * 360 };
-    });
-    sfx(W(138) - .05, 'stamp', .8); shake(W(138), 10);
-    sfx(W(140) - .02, 'boom', .9); sfx(W(140), 'shimmer', .9); shake(W(140), 16); flash(W(140), .35);
+    this.ic = B(r, 540, 420, 150, 150, '', `<div style="width:150px;height:150px;border-radius:40px;background:#FF9F1C;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 60px rgba(255,159,28,.45)">${icon('alert', 92, '#1d1200', 2.6)}</div>`);
+    this.lab = R(r, 530, 'hl-small', 'Só um detalhe', 'font-size:100px;text-transform:none;letter-spacing:-2px');
+    const cd = this.cd = B(r, 540, 870, 900, 400, 'card');
+    D(cd, 'abs kicker', 'IDIOMA', 'left:44px;top:36px');
+    this.en = D(cd, 'lang', `<span class="lc" style="background:#2f7bff">EN</span><span style="flex:1">English</span><span class="chk" style="width:60px;height:60px">${icon('check', 38, '#06281b', 3.4)}</span>`, 'top:100px;background:rgba(43,217,159,.12);box-shadow:inset 0 0 0 3px rgba(43,217,159,.6)');
+    this.pt = D(cd, 'lang', `<span class="lc" style="background:rgba(255,255,255,.12)">PT</span><span style="flex:1">Português</span><span style="font:700 26px JetBrains Mono;color:#9AA6D6;display:flex;align-items:center;gap:10px;letter-spacing:2px">${icon('lock', 30, '#9AA6D6', 2.4)}AINDA NÃO</span>`, 'top:240px;background:rgba(255,255,255,.04);color:#8E98C2');
+    this.st = B(r, 540, 1200, 720, 160, 'stamp amber', 'SÓ EM INGLÊS', 'font-size:92px');
+    sfx(this.start + .05, 'thud', .6); sfx(W(111) - .15, 'whoosh', .6);
+    sfx(W(113) - .05, 'click', .7); sfx(W(115) - .05, 'glitch', .4);
+    sfx(W(117) - .03, 'stamp', 1); shake(W(117), 14);
   },
   update(t) {
-    tf(this.big, { r: t * 30, s: .7 + .3 * E.out(P(t, this.start, .6)), op: .28 });
-    stampIn(this.a, t, W(138) - .12, { r: 0, from: 1.8, d: .22 });
-    A(this.b, t, W(140) - .08, { from: 1.8, d: .3, ease: E.out });
-    const k = P(t, W(140), 1.1);
-    this.sp.forEach(s => {
-      const ke = E.expo(k);
-      tf(s.e, { x: Math.cos(s.a) * s.dist * ke, y: Math.sin(s.a) * s.dist * ke, r: s.rot + k * 180, s: mix(.2, 1, ke) * (1 - k * .6), op: k > 0 ? 1 - k * k : 0 });
-    });
+    A(this.ic, t, this.start, { from: .3, d: .4, r0: -25 });
+    tf(this.ic.firstChild, { r: Math.sin(t * 9) * 4 * Math.exp(-Math.max(0, t - this.start) * 2) });
+    A(this.lab, t, this.start + .08, { dy: 40, from: .85, ease: E.out });
+    A(this.cd, t, W(111) - .1, { dy: 120, from: .92, ease: E.out });
+    A(this.en, t, W(113) - .05, { dx: -60, from: .95, ease: E.out });
+    A(this.pt, t, W(115) - .05, { dx: -60, from: .95, ease: E.out });
+    stampIn(this.st, t, W(117) - .1, { r: -5 });
   }
 });
 
-/* ---------- 14. CTA: BIO + SEGUIR + IA DO JEITO CERTO ---------- */
+/* ---------- 13. CTA: PASSO A PASSO NA BIO + SEGUIR + IA DO JEITO CERTO ---------- */
 scene({
-  start: W(141) - .05, end: DUR + 1, last: true, mood: [1, .9, .3, .4, .4],
+  start: W(118) - .05, end: DUR + 1, last: true, mood: [1, .9, .3, .4, .4],
   build(r) {
     const gd = this.gd = B(r, 540, 830, 820, 700, 'card');
     D(gd, 'abs', `<div style="display:flex;align-items:center;gap:22px">${icon('doc', 76, '#9fc0ff', 2)}<div><div class="kicker" style="font-size:22px">GUIA GRATUITO</div><div style="font-weight:800;font-size:54px;letter-spacing:-1.5px;line-height:1.05">Passo a passo<br>completo</div></div></div>`, 'left:56px;top:56px');
-    const items = ['Criar conta no AI Studio', 'Escolher o Gemini 2.5 Pro', 'Prompt do carrossel', 'Adaptar à sua marca', 'Exportar e postar'];
+    const items = ['Entrar no Pomelli', 'Criar o DNA da marca', 'Gerar a campanha', 'Vídeo com as suas fotos', 'Revisar e postar'];
     this.gl = items.map((x, i) => D(gd, 'abs guide-li', `<span class="gbox"></span>${x}`, `left:56px;top:${280 + i * 78}px`));
-    // bio
     const bio = this.bio = B(r, 540, 780, 920, 560, 'card');
     D(bio, 'abs ring', '<span class="avatar" style="width:170px;height:170px;font-size:76px;border:6px solid #12152a">G</span>', 'left:50px;top:50px');
     D(bio, 'abs', '<div style="font-weight:800;font-size:54px;letter-spacing:-1px">@gabriel_km_1</div><div style="font-size:32px;color:#9AA6D6;font-weight:600;margin-top:6px">IA pra criadores de conteúdo</div>', 'left:270px;top:78px');
@@ -876,43 +856,39 @@ scene({
     this.fl = this.fb.querySelector('.fl');
     this.plus = D(bio, 'abs', '+1', 'left:240px;top:330px;font-family:Anton;font-size:80px;color:#2BD99F');
     this.cur = cursor(bio);
-    // frase final
     this.t1 = R(r, 960, 'anton', 'IA DO', 'font-size:190px;color:#fff');
     this.t2 = R(r, 1135, 'anton grad', 'JEITO CERTO', 'font-size:190px');
-    this.t3 = R(r, 1335, 'serif', 'na criação de conteúdo', 'font-size:84px;color:#D8DEFA');
-    this.sig = R(r, 1490, 'mono', '<span style="color:#7FB0FF;font-weight:800">IA VIRAL</span>  ·  @gabriel_km_1', 'font-size:32px;letter-spacing:3px;color:#9AA6D6');
-    // tempos
+    this.sig = R(r, 1345, 'mono', '<span style="color:#7FB0FF;font-weight:800">IA VIRAL</span>  ·  @gabriel_km_1', 'font-size:32px;letter-spacing:3px;color:#9AA6D6');
     sfx(this.start - .1, 'whoosh', .6);
-    this.gl.forEach((_, i) => sfx(W(143) + i * .17, 'tick', .55));
-    sfx(W(147) - .2, 'whoosh', .8);
-    sfx(W(150) + .05, 'click', .8);
-    sfx(W(152) + .05, 'click', 1); sfx(W(152) + .08, 'ding', .7);
-    sfx(W(155) - .15, 'whoosh', .7);
-    sfx(W(157) - .05, 'stamp', .8); shake(W(157), 10);
-    sfx(W(158) + .05, 'boom', .6); sfx(W(159), 'shimmer', .6);
+    this.gl.forEach((_, i) => sfx(W(120) + i * .15, 'tick', .55));
+    sfx(W(124) - .2, 'whoosh', .8);
+    sfx(W(127) + .05, 'click', .8);
+    sfx(W(129) + .05, 'click', 1); sfx(W(129) + .08, 'ding', .7);
+    sfx(W(132) - .15, 'whoosh', .7);
+    sfx(W(134) - .05, 'stamp', .8); shake(W(134), 10);
+    sfx(W(135) + .1, 'boom', .6); sfx(WE(135) - .1, 'shimmer', .6);
   },
   update(t) {
-    A(this.gd, t, this.start, { from: .85, dy: 80, ease: E.out, out: W(147) - .25, oy: -200, os: .7 });
+    A(this.gd, t, this.start, { from: .85, dy: 80, ease: E.out, out: W(124) - .25, oy: -200, os: .7 });
     this.gl.forEach((g, i) => {
-      const k = t >= W(143) + i * .17; const bx = g.querySelector('.gbox');
+      const k = t >= W(120) + i * .15; const bx = g.querySelector('.gbox');
       bx.style.background = k ? '#2BD99F' : 'transparent'; bx.style.borderColor = k ? '#2BD99F' : 'rgba(255,255,255,.35)';
       bx.innerHTML = k ? icon('check', 34, '#06281b', 3.6) : '';
     });
-    const up = E.io(P(t, W(155) - .1, .5));
-    A(this.bio, t, W(147) - .15, { from: .85, dy: 120, ease: E.out, y: -140 * up, s: mix(1, .78, up) });
-    const lp = t >= W(150) ? .5 + .5 * Math.sin((t - W(150)) * 10) : 0;
-    this.lk.style.boxShadow = t >= W(150) ? `0 0 0 ${4 + lp * 6}px rgba(91,155,255,${.6 - lp * .3}),0 0 40px rgba(91,155,255,.5)` : 'none';
-    const fol = t >= W(152) + .05;
+    const up = E.io(P(t, W(132) - .1, .5));
+    A(this.bio, t, W(124) - .15, { from: .85, dy: 120, ease: E.out, y: -140 * up, s: mix(1, .78, up) });
+    const lp = t >= W(127) ? .5 + .5 * Math.sin((t - W(127)) * 10) : 0;
+    this.lk.style.boxShadow = t >= W(127) ? `0 0 0 ${4 + lp * 6}px rgba(91,155,255,${.6 - lp * .3}),0 0 40px rgba(91,155,255,.5)` : 'none';
+    const fol = t >= W(129) + .05;
     this.fb.style.background = fol ? 'rgba(255,255,255,.14)' : '#2f7bff';
     this.fl.innerHTML = fol ? `<span style="display:flex;align-items:center;gap:12px">Seguindo ${icon('check', 40, '#2BD99F', 3.2)}</span>` : 'Seguir';
-    this.fb.style.transform = `scale(${t > W(152) && t < W(152) + .14 ? .95 : 1})`;
-    const pk = P(t, W(152) + .05, .8);
+    this.fb.style.transform = `scale(${t > W(129) && t < W(129) + .14 ? .95 : 1})`;
+    const pk = P(t, W(129) + .05, .8);
     tf(this.plus, { y: -90 * E.out(pk), op: pk > 0 ? 1 - pk : 0, s: mix(.6, 1.1, E.out(pk)) });
-    moveCursor(this.cur, t, [[W(147) + .2, 820, 520], [W(150), 400, 316], [W(151) + .1, 300, 448]], [W(150) + .05, W(152) + .05], [W(147) + .15, W(155) - .1]);
-    A(this.t1, t, W(155) - .05, { dy: 60, from: .8, ease: E.out });
-    stampIn(this.t2, t, W(157) - .1, { r: 0, from: 1.7, d: .22 });
-    A(this.t3, t, W(159) - .05, { dy: 30, from: .9, ease: E.out });
-    A(this.sig, t, W(160) + .2, { dy: 20, from: .95 });
+    moveCursor(this.cur, t, [[W(124) + .2, 820, 520], [W(127), 400, 316], [W(128) + .05, 300, 448]], [W(127) + .05, W(129) + .05], [W(124) + .15, W(132) - .1]);
+    A(this.t1, t, W(132) - .05, { dy: 60, from: .8, ease: E.out });
+    stampIn(this.t2, t, W(134) - .1, { r: 0, from: 1.7, d: .22 });
+    A(this.sig, t, WE(135) - .1, { dy: 20, from: .95 });
   }
 });
 
