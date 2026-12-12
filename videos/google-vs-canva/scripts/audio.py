@@ -265,9 +265,10 @@ def main():
     import unicodedata
     nm = lambda x: "".join(c for c in unicodedata.normalize("NFD", x.lower()) if c.isalnum())
     find = lambda w, start=0: next(i for i in range(start, len(words)) if nm(words[i]["w"]) == w)
-    ins = find("insano"); agora = find("agora")
+    ins = find("insano"); agora = find("agora"); det = find("detalhe"); quer = find("quer")
     breaks = [(W(ins - 3) - .05, W(ins + 4) - .02),        # "Mas o mais insano é o seguinte."
-              (W(agora - 1) - .08, W(agora + 5) - .06)]    # "E agora ela faz vídeo também:"
+              (W(agora - 1) - .08, W(agora + 5) - .06),    # "E agora ela faz vídeo também:"
+              (W(det - 2) - .05, W(quer) - .38)]           # "Só um detalhe…" -> a trilha volta cheia no CTA
     mus = music(dur, breaks=breaks)
     mus = mus / (np.max(np.abs(mus)) or 1)
     # duck: abaixa a trilha quando tem voz

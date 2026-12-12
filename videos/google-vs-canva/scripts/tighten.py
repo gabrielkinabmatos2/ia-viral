@@ -14,11 +14,17 @@ LEAD = 0.10        # silêncio antes da 1ª palavra (o "hit" do frame 0 entra aq
 KEEP = 0.085       # quanto de respiro fica de cada lado de uma pausa
 MIN_GAP = 0.20     # pausas menores que isso ficam como estão
 TAIL = 0.45
+# pausas de propósito (respiro antes de uma virada): a pausa antes dessas palavras fica com até X segundos
+KEEP_BEFORE = {"pomelli": 0.40, "mas": 0.45, "quer": 0.75}
 
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(ROOT / "audio/voz.mp3"), "-f", "f32le",
                       "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
 a = np.frombuffer(raw, np.float32).copy()
-words = [w for w in json.load(open(ROOT / "audio/words.json"))["words"] if w.get("type") == "word"]
+import re, unicodedata
+norm = lambda x: "".join(c for c in unicodedata.normalize("NFD", x.lower()) if c.isalnum())
+# só palavras faladas: tira as marcações de direção da voz, como [excited] ou [pause]
+words = [w for w in json.load(open(ROOT / "audio/words.json"))["words"]
+         if w.get("type") == "word" and not re.fullmatch(r"\[.*\]", w["text"].strip())]
 
 # energia em janelas de 10 ms para achar o silêncio real dentro de cada intervalo entre palavras
 hop = SR // 100
@@ -43,8 +49,12 @@ for w0, w1 in zip(words, words[1:]):
         else:
             cur = 0
     d = best / SR
-    if d >= MIN_GAP:
-        ss = (i0 + bs) / SR
+    ss = (i0 + bs) / SR
+    want = KEEP_BEFORE.get(norm(w1["text"]))
+    if want is not None:
+        if d > want + 0.02:
+            cuts.append((ss + want / 2, ss + d - want / 2))
+    elif d >= MIN_GAP:
         cuts.append((ss + KEEP, ss + d - KEEP))
 
 last_end = words[-1]["end"]

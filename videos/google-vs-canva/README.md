@@ -1,6 +1,6 @@
 # Vídeo: "O Google entrou na guerra contra o Canva e o ChatGPT"
 
-Modelo de vídeo vertical (1080×1920, 30 fps, 45 s) em motion design, feito em código: cada quadro é
+Modelo de vídeo vertical (1080×1920, 30 fps, 47 s) em motion design, feito em código: cada quadro é
 desenhado em HTML/CSS/JS e renderizado com o Chromium. Narração com a voz **Gabriel** (clone do ElevenLabs),
 legenda palavra a palavra sincronizada com a narração, trilha e efeitos sonoros sintetizados (sem músicas
 ou arquivos de terceiros).
@@ -9,29 +9,34 @@ ou arquivos de terceiros).
 o que já não vale. A v2 fala do **Pomelli**, do Google Labs, que faz o que o roteiro prometia (lê a sua marca e
 cria posts e vídeos com a cara dela). Texto e fontes em `roteiro/`.
 
+**v3** — depois da análise do Blow UP ("tom linear" e "transição pro CTA corrida"): narração regerada com
+direção de energia nos picos (tags do eleven_v4), respiros mantidos antes de "Pomelli", "Mas" e "Quer"
+(`KEEP_BEFORE` em `scripts/tighten.py`), trilha parada em "Só um detalhe" e de volta com whoosh + impacto
+no CTA, e 1,6 s a mais no final.
+
 ## O que tem no vídeo
 | Tempo | Cena | O que acontece |
 |---|---|---|
-| 0–6,1 s | Gancho | "O GOOGLE ENTROU NA GUERRA" já no quadro 0, Google bate com boom, Canva e ChatGPT entram com "VS" |
-| 6,1–9,0 s | O nome | Letras embaralhadas travam em "Pomelli", selo Google Labs |
-| 9,0–10,1 s | De graça | Dígitos girando e caindo em R$ 0,00 + carimbo GRÁTIS |
-| 10,1–12,0 s | Brasil | Globo girando, pino cai no Brasil, carimbo "FUNCIONA NO BRASIL" |
-| 12,0–17,8 s | DNA da marca | Link colado no navegador, scanner lendo o site, painel com tom de voz, cores e fontes |
-| 17,8–19,8 s | Cap. 2 "O mais insano" | Transição em mosaico, texto com glitch, a trilha para |
-| 19,8–23,0 s | Campanha inteira | Leque de 10 slides, coverflow 3D, slides ganham as cores da marca |
-| 23,0–25,1 s | Revisa e posta | Celular com o post deslizando + carimbo |
-| 25,1–27,3 s | Cap. 3 "Agora em vídeo" | "FAZ VÍDEO" com glitch, botão de play |
-| 27,3–31,3 s | Fotos → vídeo | 3 fotos voam para dentro do celular, vídeo vertical tocando, selo 9:16, notas musicais |
-| 31,3–36,0 s | Cap. 4 "3 passos" | Abrir o Pomelli → login com a conta Google → colar o link do site |
-| 36,0–39,0 s | Só um detalhe | Idioma: English ✓ / Português "ainda não" + carimbo "SÓ EM INGLÊS" |
-| 39,0–45,0 s | CTA | Guia "passo a passo", bio do @gabriel_km_1, botão Seguir → Seguindo, "IA DO JEITO CERTO" |
+| 0–6,0 s | Gancho | "O GOOGLE ENTROU NA GUERRA" já no quadro 0, Google bate com boom, Canva e ChatGPT entram com "VS" |
+| 6,0–9,3 s | O nome | Letras embaralhadas travam em "Pomelli", selo Google Labs |
+| 9,3–10,4 s | De graça | Dígitos girando e caindo em R$ 0,00 + carimbo GRÁTIS |
+| 10,4–12,2 s | Brasil | Globo girando, pino cai no Brasil, carimbo "FUNCIONA NO BRASIL" |
+| 12,2–18,0 s | DNA da marca | Link colado no navegador, scanner lendo o site, painel com tom de voz, cores e fontes |
+| 18,0–20,6 s | Cap. 2 "O mais insano" | Transição em mosaico, texto com glitch, a trilha para |
+| 20,6–23,9 s | Campanha inteira | Leque de 10 slides, coverflow 3D, slides ganham as cores da marca |
+| 23,9–25,8 s | Revisa e posta | Celular com o post deslizando + carimbo |
+| 25,8–27,9 s | Cap. 3 "Agora em vídeo" | "FAZ VÍDEO" com glitch, botão de play |
+| 27,9–31,8 s | Fotos → vídeo | 3 fotos voam para dentro do celular, vídeo vertical tocando, selo 9:16, notas musicais |
+| 31,8–36,5 s | Cap. 4 "3 passos" | Abrir o Pomelli → login com a conta Google → colar o link do site |
+| 36,5–39,9 s | Só um detalhe | Idioma: English ✓ / Português "ainda não" + carimbo "SÓ EM INGLÊS", trilha parada |
+| 39,9–46,9 s | CTA | Whoosh + impacto, trilha volta, guia "passo a passo", bio do @gabriel_km_1, botão Seguir → Seguindo, "IA DO JEITO CERTO" |
 
 Fixo o vídeo todo: título "Google vs Canva vs ChatGPT 🤯", barra de progresso em 4 capítulos e etiqueta "01/04 · …".
 
 ## Antes de postar
 - **As telas são ilustrações**, não gravações do Pomelli: o site "seusite.com.br", o painel de DNA, a campanha e o
   vídeo no celular foram desenhados aqui, sem copiar a interface nem a marca do Pomelli. Se você gravar a tela do
-  Pomelli com o seu site, troque a cena do DNA (12–17,8 s) ou a da campanha (19,8–23 s) pela gravação:
+  Pomelli com o seu site, troque a cena do DNA (12,2–18 s) ou a da campanha (20,6–23,9 s) pela gravação:
   prova real segura mais a retenção e a confiança do que animação.
 - O CTA promete "o passo a passo completo na bio": deixe o guia no link da bio antes de postar.
 - Ferramentas do Google Labs mudam rápido (preço, países, idioma). Confira em `roteiro/fontes.md` e no próprio

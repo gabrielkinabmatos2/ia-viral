@@ -5,7 +5,7 @@
 'use strict';
 const WD = window.WORDS;
 const W = i => WD[i].s, WE = i => WD[i].e;
-const DUR = +(window.VOICE_DURATION + 0.75).toFixed(3);
+const DUR = +(window.VOICE_DURATION + 1.6).toFixed(3);   // respiro no fim: a trilha fecha em vez de cortar
 window.DURATION = DUR;
 
 /* ---------------- utilidades ---------------- */
@@ -312,7 +312,8 @@ const CAPS = GROUPS.map(([a, b], gi) => {
   for (let i = a; i <= b; i++) {
     let txt = (i in DISP) ? DISP[i] : WD[i].w;
     if (txt === '') continue;
-    txt = txt.replace(/[.,!?:;]+$/, '');
+    txt = txt.replace(/[.,!?:;…]+$/, '').replace(/\.\.\.$/, '');
+    if (txt.length > 3 && txt === txt.toUpperCase() && /[A-ZÀ-Ý]/.test(txt)) txt = txt.toLowerCase();   // ênfase da voz, não da legenda
     if (/\?$/.test(WD[i].w)) txt += '?';
     const s = D(inner, 'cw' + (KEY.has(i) ? ' k' : ''), txt);
     words.push({ el: s, s: W(i), e: WE(i) });
@@ -815,7 +816,7 @@ scene({
 
 /* ---------- 12. SÓ UM DETALHE: POR ENQUANTO, SÓ EM INGLÊS ---------- */
 scene({
-  start: W(109) - .05, end: W(118) - .05, mood: [.4, .4, .7, 1, .2],
+  start: W(109) - .05, end: W(118) - .38, mood: [.4, .4, .7, 1, .2],
   build(r) {
     this.ic = B(r, 540, 420, 150, 150, '', `<div style="width:150px;height:150px;border-radius:40px;background:#FF9F1C;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 60px rgba(255,159,28,.45)">${icon('alert', 92, '#1d1200', 2.6)}</div>`);
     this.lab = R(r, 530, 'hl-small', 'Só um detalhe', 'font-size:100px;text-transform:none;letter-spacing:-2px');
@@ -841,7 +842,7 @@ scene({
 
 /* ---------- 13. CTA: PASSO A PASSO NA BIO + SEGUIR + IA DO JEITO CERTO ---------- */
 scene({
-  start: W(118) - .05, end: DUR + 1, last: true, mood: [1, .9, .3, .4, .4],
+  start: W(118) - .38, end: DUR + 1, last: true, mood: [1, .9, .3, .4, .4],
   build(r) {
     const gd = this.gd = B(r, 540, 830, 820, 700, 'card');
     D(gd, 'abs', `<div style="display:flex;align-items:center;gap:22px">${icon('doc', 76, '#9fc0ff', 2)}<div><div class="kicker" style="font-size:22px">GUIA GRATUITO</div><div style="font-weight:800;font-size:54px;letter-spacing:-1.5px;line-height:1.05">Passo a passo<br>completo</div></div></div>`, 'left:56px;top:56px');
@@ -859,7 +860,7 @@ scene({
     this.t1 = R(r, 960, 'anton', 'IA DO', 'font-size:190px;color:#fff');
     this.t2 = R(r, 1135, 'anton grad', 'JEITO CERTO', 'font-size:190px');
     this.sig = R(r, 1345, 'mono', '<span style="color:#7FB0FF;font-weight:800">IA VIRAL</span>  ·  @gabriel_km_1', 'font-size:32px;letter-spacing:3px;color:#9AA6D6');
-    sfx(this.start - .1, 'whoosh', .6);
+    sfx(this.start - .25, 'whoosh', 1); sfx(this.start - .02, 'boom', .55); flash(this.start, .25);
     this.gl.forEach((_, i) => sfx(W(120) + i * .15, 'tick', .55));
     sfx(W(124) - .2, 'whoosh', .8);
     sfx(W(127) + .05, 'click', .8);
