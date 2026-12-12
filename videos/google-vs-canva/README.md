@@ -40,6 +40,7 @@ Passos separados:
 - `python3 scripts/tighten.py` — encurta as pausas da voz (sem acelerar a fala) e gera `timing.js`.
 - `node scripts/render.js --sheet 1.6` — folha de contato rápida em `saida/folha.png` para revisar o visual.
 - `node scripts/render.js --stills 0,12.5` — quadros soltos em `saida/stills/`.
+- `node scripts/render.js --capa 4.9` — capa sem legenda: `saida/capa_1080x1920.png` e o recorte do feed `saida/capa_feed_1080x1350.png`.
 - `node scripts/render.js` — todos os quadros → `saida/video_sem_audio.mp4` (≈4 min em 4 núcleos).
 - `python3 scripts/audio.py` — trilha 120 BPM + efeitos + voz → `audio/mix.wav` (-14 LUFS, trilha ~17 dB abaixo da voz).
 
