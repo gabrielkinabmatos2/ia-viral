@@ -659,15 +659,18 @@ scene({
     this.strip = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i, k) => { const w = slideWrap(this.res, i, 600 + (k % 3) * 110, 440 + Math.floor(k / 3) * 138); reveal(w, 1); return w; });
     this.done = D(this.res, 'abs chip', `<span class="chk" style="width:40px;height:40px">${icon('check', 26, '#06281b', 3.4)}</span>10 slides prontos`, 'left:520px;top:840px;height:72px;font-size:30px;padding:0 24px');
     // caixa de digitação
-    this.inp = D(ch, 'abs prompt', `<div class="ptxt" style="font-size:36px"><span class="tx"></span><span class="caret" style="height:42px"></span></div><div class="psend" style="width:80px;height:80px">${icon('send', 36, '#fff', 2.4)}</div>`, 'left:30px;top:850px;width:880px;height:106px;border-radius:60px');
+    this.inp = D(ch, 'abs prompt', `<div class="ptxt" style="font-size:36px"><span class="pin" style="display:inline-block"><span class="tx"></span><span class="caret" style="height:42px"></span></span></div><div class="psend" style="width:80px;height:80px">${icon('send', 36, '#fff', 2.4)}</div>`, 'left:30px;top:850px;width:880px;height:106px;border-radius:60px');
     this.tx = this.inp.querySelector('.tx'); this.caret = this.inp.querySelector('.caret'); this.sendB = this.inp.querySelector('.psend');
+    this.pin = this.inp.querySelector('.pin'); this.pbox = this.inp.querySelector('.ptxt');
     // cronômetro
     this.wt = B(r, 540, 820, 520, 520, 'watch', `<svg class="abs" style="left:0;top:0" width="520" height="520" viewBox="0 0 520 520"><circle cx="260" cy="260" r="228" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="22"/><circle class="arc" cx="260" cy="260" r="228" fill="none" stroke="url(#wg)" stroke-width="22" stroke-linecap="round" transform="rotate(-90 260 260)" stroke-dasharray="1432.6" stroke-dashoffset="1432.6"/><defs><linearGradient id="wg"><stop offset="0" stop-color="#5B9BFF"/><stop offset="1" stop-color="#FF7AC2"/></linearGradient></defs></svg><div class="wdig">00,0s</div><div class="wlab">GERANDO</div>`);
     this.arc = this.wt.querySelector('.arc'); this.wdig = this.wt.querySelector('.wdig'); this.wlab = this.wt.querySelector('.wlab');
     this.wbadge = B(r, 860, 410, 200, 70, 'chip', `${icon('clock', 34, '#FFC83D', 2.6)}11s`, 'justify-content:center;font-size:34px;font-family:JetBrains Mono');
     // tempos
-    this.tSend = WE(100) + .08;
-    PROMPT2.forEach((w, j) => { const i = 94 + j; for (let c = 0; c < w.length; c += 2) sfx(mix(W(i), WE(i), c / w.length), 'key', .3); });
+    // a última palavra ("criadores.") arrasta o ponto final: termina de digitar antes, para enviar antes do cronômetro
+    this.te = i => i === 100 ? Math.min(WE(i), W(i) + .45) : WE(i);
+    this.tSend = this.te(100) + .09;
+    PROMPT2.forEach((w, j) => { const i = 94 + j; for (let c = 0; c < w.length; c += 2) sfx(mix(W(i), this.te(i), c / w.length), 'key', .3); });
     sfx(this.tSend, 'click', .9); sfx(this.tSend + .04, 'whoosh', .5);
     this.tW0 = W(101) - .05; this.tW1 = WE(103) - .05;
     sfx(this.tW0 - .12, 'whoosh', .7);
@@ -681,11 +684,14 @@ scene({
     A(this.ch, t, this.start, { from: .9, dy: 80, ease: E.out });
     // digitação sincronizada com a fala
     let txt = '';
-    PROMPT2.forEach((w, j) => { const i = 94 + j; const k = P(t, W(i), Math.max(.05, WE(i) - W(i))); const n = Math.round(w.length * k); if (n > 0) txt += (txt ? ' ' : '') + w.slice(0, n); });
+    PROMPT2.forEach((w, j) => { const i = 94 + j; const k = P(t, W(i), Math.max(.05, this.te(i) - W(i))); const n = Math.round(w.length * k); if (n > 0) txt += (txt ? ' ' : '') + w.slice(0, n); });
     const sent = t >= this.tSend;
     this.tx.innerHTML = sent ? '<span class="ph">Pergunte qualquer coisa</span>' : (txt || '<span class="ph">Pergunte qualquer coisa</span>');
     this.caret.style.opacity = (!sent && Math.floor(t * 3) % 2 === 0) || (txt && !sent) ? 1 : 0;
     this.sendB.style.transform = `scale(${t > this.tSend - .06 && t < this.tSend + .1 ? .84 : 1})`;
+    // texto maior que a caixa: rola para mostrar o fim, como num app de verdade
+    const over = this.pin.offsetWidth - this.pbox.clientWidth;
+    this.pin.style.transform = over > 0 ? `translateX(${-over}px)` : '';
     A(this.greet, t, this.start + .1, { dy: 20, from: .95, out: this.tSend, oy: -60 });
     A(this.sug, t, this.start + .3, { dy: 30, from: .95, out: this.tSend, oy: 60 });
     A(this.ub, t, this.tSend, { dy: 600, from: .7, ease: E.out, d: .45 });

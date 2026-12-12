@@ -2,6 +2,7 @@
 //   node scripts/render.js                 -> saida/video_sem_audio.mp4 + audio/sfx.json
 //   node scripts/render.js --stills 0,5.2  -> PNGs desses instantes em saida/stills/
 //   node scripts/render.js --sheet 2       -> folha de contato (1 quadro a cada 2 s)
+//   node scripts/render.js --capa 4.9      -> capa sem legenda (1080x1920 e 1080x1350)
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs');
@@ -82,7 +83,18 @@ async function full() {
 }
 
 (async () => {
-  if (arg('--stills')) {
+  if (arg('--capa')) {
+    // capa sem legenda: 1080x1920 (Reels/TikTok/Shorts) + recorte 1080x1350 (grade do perfil / feed)
+    fs.mkdirSync(OUT, { recursive: true });
+    const t = parseFloat(arg('--capa'));
+    const browser = await chromium.launch(); const page = await openPage(browser);
+    await page.evaluate(t => { window.renderAt(t); document.getElementById('caps').style.display = 'none'; }, t);
+    const full = path.join(OUT, 'capa_1080x1920.png');
+    await page.screenshot({ path: full });
+    await page.screenshot({ path: path.join(OUT, 'capa_feed_1080x1350.png'), clip: { x: 0, y: 160, width: 1080, height: 1350 } });
+    await browser.close();
+    console.log('saida/capa_1080x1920.png\nsaida/capa_feed_1080x1350.png');
+  } else if (arg('--stills')) {
     const files = await stills(arg('--stills').split(',').map(Number), path.join(OUT, 'stills'));
     console.log(files.join('\n'));
   } else if (arg('--sheet')) {
