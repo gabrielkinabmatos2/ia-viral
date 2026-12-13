@@ -1,12 +1,13 @@
 {
- "efeitos": 224,
- "sons_diferentes": 106,
+ "efeitos": 231,
+ "sons_diferentes": 109,
  "uso": {
   "keyboard-letter-soft": 30,
   "keyboard-letter-firm": 26,
   "keyboard-letter-medium": 24,
   "keyboard-space-soft": 12,
   "ui-glass-press": 8,
+  "ui-scifi-hover": 5,
   "keyboard-typing-quick-long": 4,
   "keyboard-return-firm": 4,
   "ui-scifi-send": 4,
@@ -31,6 +32,8 @@
   "whoosh-fast-hard": 1,
   "notification-error-clear": 1,
   "faller-1s-soft": 1,
+  "appear-flip-quick": 1,
+  "data-decrease-short": 1,
   "digital-process-clear": 1,
   "tone-step-1": 1,
   "tone-step-2": 1,
@@ -114,8 +117,8 @@
   "05_glitch": 11,
   "04_zoom_movimento": 8,
   "01_digitacao": 110,
-  "06_interface": 48,
-  "08_criativo": 16,
+  "06_interface": 54,
+  "08_criativo": 17,
   "03_transicao": 18,
   "02_dinheiro": 1
  }

@@ -11,7 +11,7 @@ Este projeto é uma **cópia** do pipeline daquele vídeo: os arquivos originais
 ## O que mudou em relação ao vídeo anterior
 | | Antes (google-vs-canva) | Agora |
 |---|---|---|
-| Efeitos sonoros | 15 sons sintetizados no Python, repetidos | 224 efeitos, **106 sons diferentes**, gravados/produzidos (CC0), da `../biblioteca-sfx` |
+| Efeitos sonoros | 15 sons sintetizados no Python, repetidos | 231 efeitos, **109 sons diferentes**, gravados/produzidos (CC0), da `../biblioteca-sfx` |
 | Sincronia do som | início do arquivo no tempo pedido | o **ponto de acerto** de cada som (pico do whoosh, batida do impacto) cai no quadro exato |
 | Digitação | um clique repetido | uma tecla por letra (3 forças, tom variado), espaço, enter e "enviar" diferentes; digitação rápida no prompt forte |
 | Trilha | sintetizada | bateria, baixo e pads gravados (pasta `09_ritmo`), 124 BPM em Dó menor, com breaks, paradas e drops nas palavras de impacto |
