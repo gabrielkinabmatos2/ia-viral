@@ -26,7 +26,7 @@ Estado salvo em 13/12/2026. Trabalho no branch `claude/jolly-maxwell-xhhv5c`.
     **Não regere**: baixe de novo com `creative_get_flow_run_status` (flow_id + session_id) e salve em `audio/voz.mp3`.
   - Transcrição com tempos (Scribe): já salva em `audio/words.json`.
 - Refazer o vídeo numa máquina nova: `audio/voz.mp3` no lugar, depois `bash build.sh` e
-  `node scripts/render.js --capa 0.6` (converta a capa para JPEG para o Instagram).
+  `node scripts/render.js --capa 52.4` (converta a capa para JPEG; recortes do feed no README).
 
 ## Combinados
 - A narração com voz clonada e o MP4 não vão para o repositório público (estão no `.gitignore`).

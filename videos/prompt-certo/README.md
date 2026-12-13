@@ -21,7 +21,9 @@ Este projeto é uma **cópia** do pipeline daquele vídeo: os arquivos originais
 ## Como montar
 ```bash
 bash build.sh                       # tudo: pausas -> quadros -> mixagem -> MP4 final
-node scripts/render.js --capa 0.6   # capa: saida/capa_1080x1920.png e saida/capa_feed_1080x1350.png
+node scripts/render.js --capa 52.4  # capa ("MUDA TUDO" + as 6 trocas): saida/capa_1080x1920.png
+# para o feed/grade do perfil, recorte a capa a partir de y=40-50 para o título do topo não ser cortado:
+# 1080x1350 (y 50-1400) e 1080x1440 (y 40-1480)
 ```
 Precisa de node + playwright, python3 + numpy + scipy, ffmpeg, e da pasta `../biblioteca-sfx` ao lado.
 A narração (`audio/voz.mp3`, voz clonada) não vai para o git; veja `CONTINUAR.md` para baixar de novo.

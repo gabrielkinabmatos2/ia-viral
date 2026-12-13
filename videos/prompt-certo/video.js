@@ -465,6 +465,12 @@ scene({
     const COLS = ['#FF4D6D', '#FF9F1C', '#FFD43B', '#3DDC84', '#5B9BFF'], ICS = ['eye', 'bolt', 'target', 'bulb', 'spark'];
     this.cards = COLS.map((c, i) => B(r, 140 + i * 200, 1170, 176, 176, 'mini', `<span class="anton" style="font-size:64px">${String(i + 1).padStart(2, '0')}</span>${icon(ICS[i], 40, '#fff', 2.4)}`, `background:linear-gradient(160deg,${c},${c}aa);box-shadow:0 20px 50px ${c}55`));
     this.lab = R(r, 1290, 'kicker', 'ÂNGULOS QUE NINGUÉM USA', 'font-size:26px;color:#fff');
+    // enquanto o prompt forte é digitado: 5 vagas vazias (no "cinco") e o contador de quem usa esse ângulo (no "ninguém")
+    this.slots = COLS.map((c, i) => B(r, 140 + i * 200, 1170, 176, 176, '', '<span class="anton" style="font-size:72px;color:rgba(255,255,255,.28)">?</span>', `display:flex;align-items:center;justify-content:center;border-radius:30px;border:4px dashed ${c}88;background:rgba(255,255,255,.03)`));
+    this.badge = B(r, 540, 820, 600, 96, 'chip', `${icon('eye', 42, '#FF8FA3', 2.4)}<span class="anton" style="font-size:56px;min-width:150px;text-align:right">0</span><span>criadores usando</span>`, 'height:96px;justify-content:center;background:rgba(255,77,109,.12);border:2px solid #FF5C7A;color:#FFB3C1');
+    this.badgeN = this.badge.querySelector('.anton');
+    this.slots.forEach((_, i) => sfx(W(I.cinco) + .05 + i * .07, 'ui-scifi-hover', -12, { rate: .92 + i * .05, pan: (i - 2) * .3 }));
+    sfx(W(I.ninguem) - .02, 'appear-flip-quick', -9); sfx(W(I.ninguem) + .12, 'data-decrease-short', -11);
     pbConfig(this.pb, { weak: ['me dê ideias', W(I.me1) - .05, W(I.ideias) + .35], kill: [W(I.peca2) - .03, 'x'],
       strong: ['me dê [5 ângulos] que [ninguém está usando] sobre esse tema', W(I.me2) - .02, W(I.tema) + .3], send: W(I.quando) - .05 });
     const pops = ['pop-small-in', 'pop-small-bubble', 'pop-medium-bubble'];
@@ -502,6 +508,10 @@ scene({
       tf(e, { x: mix(540 - (140 + i * 200), 0, k), y: mix(-180, 0, k), s: mix(.2, 1, k) * pulse(t, W(I.completamente) + i * .03, .25, 8), op: clamp(P(t, t0, .08)), r: (1 - k) * (i - 2) * 20 });
     });
     A(this.lab, t, W(I.completamente) + .1, { dy: 20, from: .9 });
+    this.slots.forEach((e, i) => { const k = E.back(P(t, W(I.cinco) + .05 + i * .07, .3)); tf(e, { s: mix(.4, 1, k) * (1 + .03 * Math.sin(t * 5 + i)), op: clamp(P(t, W(I.cinco) + .05 + i * .07, .08)) * (1 - clamp(P(t, W(I.resultado) + i * .1, .1))) }); });
+    A(this.badge, t, W(I.ninguem) - .02, { from: .6, ease: E.back, out: W(I.quando) - .15, od: .2, os: .8 });
+    const nb = Math.round(1240 * (1 - E.out(P(t, W(I.ninguem) + .12, .6))));
+    this.badgeN.textContent = nb.toLocaleString('pt-BR');
   }
 });
 
