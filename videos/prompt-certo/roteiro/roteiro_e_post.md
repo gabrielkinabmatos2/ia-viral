@@ -27,9 +27,12 @@ Os números foram escritos por extenso (trinta, cinco, três, sete) para a voz n
 Tags de emoção usadas: `[confident]` no gancho, `[curious]` nas perguntas, `[excited]` em "COMPLETAMENTE"
 e "TUDO", `[dramatically]` em "pare o scroll", `[serious]` em "E nunca", `[pause]`/`[long pause]` antes de
 "mas" e do CTA, `[warmly]` no "Me segue". As pausas longas foram encurtadas depois (`scripts/tighten.py`),
-sem acelerar a voz: 69,3 s → 63,7 s de narração.
+sem acelerar a voz: 69,3 s → 63,7 s de narração (v1).
+Na v2 (depois do Blow UP) a narração ganhou respiros entre os blocos e antes de cada prompt certo, trechos
+longos 7–12% mais lentos e ênfase nas palavras de contraste: 70,0 s de narração. Os tempos da tabela abaixo
+são da v1; na v2 cada cena começa alguns segundos depois.
 
-## Estrutura do vídeo (65,2 s)
+## Estrutura do vídeo (v1: 65,2 s · v2: 71,5 s)
 
 | Tempo | Cena | O que acontece |
 |---|---|---|

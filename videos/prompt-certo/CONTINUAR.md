@@ -10,7 +10,16 @@ Estado salvo em 13/12/2026. Trabalho no branch `claude/jolly-maxwell-xhhv5c`.
   Freesound, Pixabay e Mixkit estão bloqueados na rede desta nuvem; os sons vieram do kit Wyzowl (CC0, pelo npm),
   dos samples do Sonic Pi (CC0, pelo arquivo do Ubuntu) e do uisfx (CC0, pelo npm).
 - Narração nova com a voz Gabriel (1 geração, 574 créditos; sobraram cerca de 300).
-- Vídeo final de 65,2 s, 1080×1920, 30 fps, H.264 + AAC, -14 LUFS. MP4 e capa enviados ao usuário no chat.
+- v1: 65,2 s, 1080×1920, 30 fps, H.264 + AAC, -14 LUFS. Enviada ao usuário.
+- Blow UP na v1: potencial viral "Razoável". Pontos fortes: tom confiante e natural, script bem encadeado, ritmo
+  sem pausas mortas. A melhorar: "fluxo contínuo demais, falta pausa entre blocos", "pouca variação de entonação
+  nos contrastes", "trechos longos soam corridos" (ex.: "extraia os 3 pontos mais compartilháveis"); sugeriu subir
+  a energia em "tire bom e coloque específico" e desacelerar em "uma palavra trocada no prompt muda tudo".
+- v2 (sem gastar créditos, só editando a narração em `scripts/tighten.py`): respiro de 0,55–0,75 s entre os
+  blocos, micro-pausa antes de cada prompt certo, 5 trechos longos 7–12% mais lentos (rubberband, sem mudar o
+  tom), pausa antes de "muda TUDO" e ênfase de volume nas palavras de contraste. 71,5 s, -14,7 LUFS. Enviada.
+- Ainda não resolvido sem crédito: a ENTONAÇÃO em si (subir a energia nos contrastes). Opção oferecida ao usuário:
+  regerar só 3–4 frases curtas com tags de emoção (~60–100 créditos, sobram ~300) e encaixar no lugar.
 - Blow UP: não há especificação técnica pública do app; usamos o padrão de Reels/TikTok/Shorts, o mesmo da v3
   do vídeo anterior, que o app aceitou.
 
@@ -26,7 +35,7 @@ Estado salvo em 13/12/2026. Trabalho no branch `claude/jolly-maxwell-xhhv5c`.
     **Não regere**: baixe de novo com `creative_get_flow_run_status` (flow_id + session_id) e salve em `audio/voz.mp3`.
   - Transcrição com tempos (Scribe): já salva em `audio/words.json`.
 - Refazer o vídeo numa máquina nova: `audio/voz.mp3` no lugar, depois `bash build.sh` e
-  `node scripts/render.js --capa 52.4` (converta a capa para JPEG; recortes do feed no README).
+  `node scripts/render.js --capa 59.1` (converta a capa para JPEG; recortes do feed no README).
 
 ## Combinados
 - A narração com voz clonada e o MP4 não vão para o repositório público (estão no `.gitignore`).

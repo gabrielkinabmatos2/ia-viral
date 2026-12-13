@@ -5,7 +5,8 @@ em perspectiva, gradiente azul → lilás → rosa, Anton + Inter Tight + Instru
 Este projeto é uma **cópia** do pipeline daquele vídeo: os arquivos originais não foram alterados.
 
 - 1080×1920, 30 fps, H.264 (High) + AAC 192 kb/s 48 kHz, `faststart`, -14 LUFS, pico ≤ -1 dBTP.
-- Duração: 65,2 s (o roteiro não podia ser cortado e a voz não é acelerada).
+- Duração: 71,5 s (v2). O roteiro não podia ser cortado e a voz nunca é acelerada; na v2 ganhou pausas entre
+  os blocos e trechos mais lentos, a pedido da análise do Blow UP (ver `CONTINUAR.md`).
 - Roteiro, estrutura das cenas, títulos e legenda: `roteiro/roteiro_e_post.md`.
 
 ## O que mudou em relação ao vídeo anterior
@@ -21,7 +22,7 @@ Este projeto é uma **cópia** do pipeline daquele vídeo: os arquivos originais
 ## Como montar
 ```bash
 bash build.sh                       # tudo: pausas -> quadros -> mixagem -> MP4 final
-node scripts/render.js --capa 52.4  # capa ("MUDA TUDO" + as 6 trocas): saida/capa_1080x1920.png
+node scripts/render.js --capa 59.1  # capa ("MUDA TUDO" + as 6 trocas): saida/capa_1080x1920.png
 # para o feed/grade do perfil, recorte a capa a partir de y=40-50 para o título do topo não ser cortado:
 # 1080x1350 (y 50-1400) e 1080x1440 (y 40-1480)
 ```
