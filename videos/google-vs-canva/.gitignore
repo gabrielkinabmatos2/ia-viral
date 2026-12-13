@@ -1,0 +1,7 @@
+# gerados ao renderizar
+saida/
+audio/sfx.json
+# a narração usa a voz clonada do Gabriel: não vai para o repositório público
+audio/*.mp3
+audio/*.wav
+__pycache__/
