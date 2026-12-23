@@ -1,0 +1,25 @@
+{
+ "_leia": "Fonte única do texto falado. 'pausa' = silêncio depois da frase, em segundos. MAIÚSCULAS = palavra com ênfase.",
+ "frases": [
+  {"cena": "caso",   "txt": "Alguém pendurou o lixo na árvore de um parque.", "pausa": 0.30},
+  {"cena": "caso",   "txt": "E o ChatGPT…", "pausa": 0.28},
+  {"cena": "caso",   "txt": "ELOGIOU.", "pausa": 0.45},
+  {"cena": "prova",  "txt": "Caso real.", "pausa": 0.15},
+  {"cena": "prova",  "txt": "De um estudo de Stanford.", "pausa": 0.40},
+  {"cena": "numero", "txt": "Pegaram duas mil histórias em que o povo votou:", "pausa": 0.18},
+  {"cena": "numero", "txt": "você tá ERRADO.", "pausa": 0.35},
+  {"cena": "numero", "txt": "E a IA deu razão pra pessoa em…", "pausa": 0.30},
+  {"cena": "numero", "txt": "CINQUENTA E UM por cento.", "pausa": 0.70},
+  {"cena": "perigo", "txt": "O pior?", "pausa": 0.30},
+  {"cena": "perigo", "txt": "Quem ouve elogio confia MAIS nela…", "pausa": 0.20},
+  {"cena": "perigo", "txt": "e quer pedir MENOS desculpa.", "pausa": 0.45},
+  {"cena": "truque", "txt": "Mas olha o truque.", "pausa": 0.25},
+  {"cena": "truque", "txt": "Não pergunte: eu tô certo, né?", "pausa": 0.30},
+  {"cena": "truque", "txt": "Pergunte: ONDE eu tô errado?", "pausa": 0.45},
+  {"cena": "bonus",  "txt": "E manda ela começar com: ESPERA AÍ.", "pausa": 0.18},
+  {"cena": "bonus",  "txt": "Ela fica mais crítica.", "pausa": 0.45},
+  {"cena": "cta",    "txt": "E a sua? Te bajula sempre, às vezes… ou NUNCA?", "pausa": 0.65},
+  {"cena": "segue",  "txt": "Me SEGUE: eu conto o que a tecnologia não te conta.", "pausa": 0.35},
+  {"cena": "loop",   "txt": "Duvida? Olha esse caso:", "pausa": 0.12}
+ ]
+}

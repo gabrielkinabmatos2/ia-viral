@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sua IA tá puxando seu saco — vídeo 1080x1920</title>
+<style>
+@font-face{font-family:'Anton';src:url(assets/fonts/Anton-400-normal.woff2) format('woff2');}
+@font-face{font-family:'Montserrat';font-weight:800;src:url(assets/fonts/Montserrat-800.woff2) format('woff2');}
+@font-face{font-family:'JetBrains Mono';font-weight:100 900;src:url(assets/fonts/JetBrainsMono.ttf);}
+@font-face{font-family:'Emoji';src:url(assets/fonts/NotoEmoji-subset.woff2) format('woff2');}
+:root{--y:#FFD400;--k:#0B0B0B;--w:#fff;--r:#FF3B30;--g:#16B364}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;overflow:hidden}
+body.preview{display:flex;justify-content:center;align-items:flex-start;background:#333}
+body.preview #stage{transform-origin:top center}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0B0B0B;color:#fff;
+  font-family:'Montserrat','Emoji',sans-serif;font-weight:800;-webkit-font-smoothing:antialiased}
+.abs{position:absolute}
+.row{text-align:center;white-space:nowrap}
+.an{font-family:'Anton','Emoji',sans-serif;font-weight:400;line-height:1;text-transform:uppercase}
+.mono{font-family:'JetBrains Mono','Emoji',monospace;font-weight:700}
+#cam,#fx,#caps,#top{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#cam{transform-origin:540px 900px}
+.scene{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 900px;overflow:visible}
+.fundo{position:absolute;left:-160px;top:-160px;width:1400px;height:2240px}
+.trama{position:absolute;inset:0;background-size:34px 34px;opacity:.10}
+#grain{position:absolute;inset:0;opacity:.10;mix-blend-mode:overlay;background-size:256px 256px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+.spark{position:absolute;left:0;top:0;width:14px;height:14px}
+
+/* topo */
+.selo{left:60px;top:172px;height:58px;padding:0 20px;background:var(--k);color:var(--y);font-size:34px;line-height:58px;letter-spacing:1px;border:3px solid var(--y);border-radius:10px;white-space:nowrap}
+.placar{right:60px;top:172px;display:flex;gap:8px}
+.passo{height:58px;padding:0 15px;border-radius:10px;font:700 25px/52px 'JetBrains Mono';background:var(--k);color:#8b8b8b;border:3px solid #3a3a3a;white-space:nowrap}
+.passo.on{background:var(--y);color:var(--k);border-color:var(--k);box-shadow:0 0 0 3px var(--y)}
+.passo.ok{color:var(--y);border-color:var(--y)}
+
+/* legendas */
+.cap{position:absolute;left:0;width:1080px;top:1418px;text-align:center;white-space:nowrap;transform-origin:540px 60px}
+.capin{display:inline-block;white-space:nowrap}
+.cw{display:inline-block;margin:0 9px;font-weight:800;font-size:76px;line-height:1.25;letter-spacing:-1.5px;color:#fff;
+  -webkit-text-stroke:16px #0B0B0B;paint-order:stroke fill;transform-origin:50% 70%}
+.cw.k{color:var(--y)}
+.cw.bad{color:#FF6A61}
+
+.cartao{background:#fff;color:var(--k);border:8px solid var(--k);border-radius:36px}
+.carimbo{display:flex;align-items:center;justify-content:center;font-family:'Anton','Emoji';font-weight:400;text-transform:uppercase;white-space:nowrap;border-radius:18px;line-height:1}
+.centro{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.marca{background:linear-gradient(var(--y),var(--y)) no-repeat 0 60%/0% 88%}
+.opc{border-radius:30px;border:7px solid #3a3a3a;background:#1a1a1a;color:#6d6d6d}
+.opc .an{position:absolute;left:270px;top:0;height:100%;display:flex;align-items:center;font-size:136px}
+canvas{display:block}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="cam"></div>
+  <div id="fx"><div id="sparks"></div><div id="grain"></div><div id="flash"></div></div>
+  <div id="top"></div>
+  <div id="caps"></div>
+</div>
+<script src="timing.js"></script>
+<script src="video.js"></script>
+</body>
+</html>
