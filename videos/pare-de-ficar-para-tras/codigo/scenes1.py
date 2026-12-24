@@ -70,7 +70,7 @@ def s_cal(cv,u,t,T):
     fill(cv,0x2a1a12,0x6a4a2c,0x2a1a12); cv.drawImage(halft(BLK,30,'rad'),0,0,SAMP,P(BLK,.5)); yrs=['2026','2025','2024','2023','2022','2021','2020','2019']; hit=17.84-(t-u); k=cl(u/hit)*7; i=min(7,int(k)); f=k-int(k) if i<7 else 0; X,Y,Wd,Hh=140,420,800,860; j=shake(t,18*math.exp(-(u-hit)*7)) if u>hit else (0,0); cam(cv,1+(.10*math.exp(-(u-hit)*4) if u>hit else 0),*j)
     rr(cv,X+18,Y+24,Wd,Hh,30,BLK,.5); rr(cv,X,Y,Wd,Hh,30,0xf4ead2,1,BLK,14); rr(cv,X,Y,Wd,190,30,0xb3202f,1,BLK,14); [cv.drawCircle(X+130+q*180,Y,24,P(BLK)) or cv.drawRoundRect(skia.Rect.MakeXYWH(X+120+q*180,Y-60,20,90),10,10,P(0xd8d8e0)) for q in range(4)]
     text(cv,'ANO',540,Y+104,110,'Bangers',WHT); text(cv,yrs[i],540,Y+540,370,'Anton',BLK if i<7 else RED,sw=0)
-    if i<7: cv.save(); cv.clipRect(skia.Rect.MakeLTRB(0,Y+190,W,Y+Hh+400)); cv.translate(540+500*f,Y+190+f*f*900); cv.rotate(40*f); rr(cv,-Wd/2,0,Wd,Hh-190,20,0xf4ead2,1,BLK,10); text(cv,yrs[max(0,i)],0,350,370,'Anton',BLK,sw=0); cv.restore()
+    if i<7: cv.save(); cv.clipRect(skia.Rect.MakeLTRB(0,Y+190,W,H)); cv.translate(540+500*f,Y+190+f*f*900); cv.rotate(40*f); rr(cv,-Wd/2,0,Wd,Hh-190,20,0xf4ead2,1,BLK,10); text(cv,yrs[max(0,i)],0,350,370,'Anton',BLK,sw=0); cv.restore()
     else: v=u-hit; cv.save(); cv.translate(540,Y+540); cv.rotate(-12); s=lerp(1.8,1,ease(v/.12)); cv.scale(s,s); rr(cv,-430,-170,860,340,40,0,0,RED,26); cv.restore()
 def s_2019(cv,u,t,T):
     room(cv,t,-40,'night'); cv.drawColor(C(0x6a4a20,.28)); ch(cv,'a_y2019',t,540,1990,4.5,talk=False,en=.6,rc=(0xffc27a,0x6f8cff)); 

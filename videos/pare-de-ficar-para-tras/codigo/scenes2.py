@@ -9,9 +9,9 @@ def raw(n):
 def rocks(cv,t,n=16,seed=2,col=0x2a1640):
     r=random.Random(seed)
     for i in range(n): x=r.random()*W; v=r.uniform(180,520); y=1900-((r.random()*2000+v*t)%2000); s=r.uniform(18,62); a0=r.random()*6+t*r.uniform(-1.5,1.5); p=_path([(x+math.cos(a0+k*1.05)*s*(.7+.3*((k*7+i)%3)/2),y+math.sin(a0+k*1.05)*s*(.7+.3*((k*5+i)%3)/2)) for k in range(6)],True); cv.drawPath(p,P(col)); cv.drawPath(p,P(BLK,w=7))
-def s_power(cv,u,t,T,n='c_serious',c=(0x4a14a0,0x08021a),au=(0xffd23a,0xff6a00),lab=None,s=5.4,gold=False,loud=False,ly=370):
+def s_power(cv,u,t,T,n='c_serious',c=(0x4a14a0,0x08021a),au=(0xffd23a,0xff6a00),lab=None,s=5.4,gold=False,loud=False,ly=370,y=2000):
     burst(cv,t,c[0],c[1],c[1]); aura(cv,540,1960,1250,1750,t,au[0],au[1]); rocks(cv,t); rr_=random.Random(int(t*8)); [bolt(cv,rr_.uniform(0,W),-20,rr_.uniform(200,880),1500,int(t*8)*3+i,WHT,7) for i in range(2)] if (t*2)%1<.55 else None
-    cam(cv,1+.12*u/T+.025*pulse(t),*shake(t,5)); ch(cv,n,t,540,2000,s,loud=loud,en=1.3,rims=(('L',au[0],1),('R',au[0],1),('T',WHT,.5)),**(dict(tint=GOLD) if gold else {})); embers(cv,t,au[0],36); lab and label(cv,lab,540,ly,215,u-.05,rot=-6,seed=5)
+    cam(cv,1+.12*u/T+.025*pulse(t),*shake(t,5)); ch(cv,n,t,540,y,s,loud=loud,en=1.3,rims=(("L",au[0],1),('R',au[0],1),('T',WHT,.5)),**(dict(tint=GOLD) if gold else {})); embers(cv,t,au[0],36); lab and label(cv,lab,540,ly,215,u-.05,rot=-6,seed=5)
 def kinetic(cv,u,t,T,ws,pal=((RED,WHT),(BLK,YEL),(YEL,BLK),(WHT,RED)),n=None,seed=0):
     """uma palavra por vez, tela cheia; ws=[(t0,texto)]"""
     i=max([k for k,(a,_) in enumerate(ws) if t>=a-.05] or [0]); a0,w=ws[i]; v=max(0,t-a0+.05); bg,fg=pal[(i+seed)%len(pal)]; cv.drawPaint(P(bg)); focus(cv,540,860,int(t*12)+i,mixc(bg,fg,.35),80,.52,.8,.05); cv.drawImage(halft(fg,30,'corner' if i%2 else 'cornerbr'),0,0,SAMP,P(BLK,.45))
@@ -140,7 +140,7 @@ def cute(cv,t,x,y,s,happy=True):
     q=tw(t,15); b=pulse(q); cv.save(); cv.translate(x,y-26*b*s); cv.scale(s*(1+.05*b),s*(1-.05*b)); p=skia.Path(); r=random.Random(3); N=26
     for i in range(N*2): an=6.2832*i/(N*2); R=(190 if i%2==0 else 224+12*math.sin(q*6+i)); X,Y=math.cos(an)*R,math.sin(an)*R; p.moveTo(X,Y) if i==0 else p.lineTo(X,Y)
     p.close(); cv.drawPath(p,P(0x7a4aff)); cv.drawPath(p,P(BLK,w=13)); [cv.drawOval(skia.Rect(sd*78-42,-70,sd*78+42,34),P(WHT)) or cv.drawOval(skia.Rect(sd*78-42,-70,sd*78+42,34),P(BLK,w=9)) or cv.drawCircle(sd*78+4,-12,25,P(BLK)) or cv.drawCircle(sd*78+13,-24,9,P(WHT)) or cv.drawOval(skia.Rect(sd*140-30,34,sd*140+30,66),P(PK,.7)) for sd in(-1,1)]; m=skia.Path(); m.moveTo(-46,56); m.quadTo(0,128+20*env(t,1),46,56); m.close(); cv.drawPath(m,P(0xb0182a)); cv.drawPath(m,P(BLK,w=9)); cv.restore()
-def s_gigante(cv,u,t,T): fill(cv,0x12020a,0x6a0a1a,0x12020a); rain(cv,t,.35,50,0xff6a7a); [bolt(cv,random.Random(int(t*8)+i).uniform(0,W),-20,random.Random(int(t*8)+i+9).uniform(0,W),700,int(t*8)+i,RED,8) for i in range(2)]; cam(cv,lerp(1.25,1,ease(u/T)),*shake(t,4)); monster(cv,t,540,680,1.35); text(cv,'ALGORITMO',540,300,170,'Bangers',RED,sw=26,glow=RED); cv.drawRect(skia.Rect.MakeLTRB(-80,1700,1160,2050),P(0x0a0208)); full(cv,'c_f_arms',t,540,1730,1.35,rims=(('T',YEL,1),('L',YEL,1),('R',YEL,1)))
+def s_gigante(cv,u,t,T): fill(cv,0x12020a,0x6a0a1a,0x12020a); rain(cv,t,.35,50,0xff6a7a); [bolt(cv,random.Random(int(t*8)+i).uniform(0,W),-20,random.Random(int(t*8)+i+9).uniform(0,W),700,int(t*8)+i,RED,8) for i in range(2)]; cam(cv,lerp(1.25,1,ease(u/T)),*shake(t,4)); monster(cv,t,540,680,1.35); text(cv,'ALGORITMO',540,395,165,'Bangers',RED,sw=26,glow=RED); cv.drawRect(skia.Rect.MakeLTRB(-80,1700,1160,2050),P(0x0a0208)); full(cv,'c_f_arms',t,540,1730,1.35,rims=(('T',YEL,1),('L',YEL,1),('R',YEL,1)))
 def s_feixe(cv,u,t,T):
     ch_=BT*3; v=u-ch_
     if v<0:

@@ -5,38 +5,27 @@ DUR=205.8; FPS=30
 WD=json.load(open(D+'words.json')); ENV=np.load(D+'env.npy')
 def env(t,i=0): k=int(cl(t,0,DUR-.05)*30); return float(ENV[i,k])
 def snap(t,div=1): return PH+round((t-PH)/BT*div)/div*BT
-# --- visemas
+# --- visemas: vem dos fonemas alinhados no audio (ver alinha.py e fala.py), nao da divisao igual das letras
+PV=dict(AA='A',AH='A',AW='A',AY='A',EH='E',EY='E',IY='E',OW='O',AO='O',UW='U',W='U',B='X',P='X',M='X',F='F',V='F')
+LEAD=.055  # a boca abre um tiquinho antes do som, como na fala de verdade
 def _vis():
-    V=[]
-    for w in WD:
-        s=re.sub(r'[^a-záàâãéêíóôõúç0-9]','',w['w'].lower()); 
-        if s=='2019': s='doismiedezenovi'
-        s=s.replace('ch','x').replace('lh','l').replace('nh','n').replace('qu','k').replace('gu','g').replace('ss','s').replace('rr','r')
-        seq=[]
-        for c in s:
-            if c in 'aáàâã': seq.append(('A',2.2))
-            elif c in 'eéê': seq.append(('E',1.9))
-            elif c in 'iíy': seq.append(('E',1.5))
-            elif c in 'oóôõ': seq.append(('O',2.))
-            elif c in 'uúw': seq.append(('U',1.6))
-            elif c in 'mbp': seq.append(('X',.8))
-            elif c in 'fv': seq.append(('F',.8))
-            else: seq.append(('S',.6))
-        T=sum(q for _,q in seq) or 1; t=w['s']; d=max(.1,w['e']-w['s'])
-        for k,(v,q) in enumerate(seq): dt=d*q/T; V.append([v,t,t+dt]); t+=dt
-    # junta trechos curtos demais (< 55 ms) para a boca nao tremer
     O=[]
-    for v in V:
-        if O and v[1]-O[-1][2]<.02 and (v[2]-v[1]<.045 and v[0] in 'S' or v[0]==O[-1][0]): O[-1][2]=v[2]
-        else: O.append(v)
-    return O
+    for w in WD:
+        for p,s,e in w['ph']:
+            v=PV.get(p,'S')
+            if O and s-O[-1][2]<.03 and (v==O[-1][0] or (v=='S' and e-s<.05)): O[-1][2]=e   # consoante rapida nao faz a boca tremer
+            else: O.append([v,s,e])
+    for i,v in enumerate(O):  # labial (m, b, p, f, v) fecha por pelo menos 2 quadros
+        if v[0] in 'XF' and v[2]-v[1]<.066: v[2]=v[1]+.066; 
+        if i+1<len(O) and O[i+1][1]<v[2]: O[i+1][1]=v[2]
+    return [v for v in O if v[2]-v[1]>.012]
 VS=_vis(); VT=np.array([v[1] for v in VS])
 def vis(t,loud=False):
-    t=tw(t+.045,24); i=int(np.searchsorted(VT,t,'right'))-1
+    t=t+LEAD; i=int(np.searchsorted(VT,t,'right'))-1
     if i<0: return 'X'
     v,s,e=VS[i]
-    if t>e+.03: return 'S' if t<e+.09 and v!='X' else 'X'
-    if v=='A' and (loud or e-s>.20) and t-s>.05: return 'W'
+    if t>e+.02: return 'S' if t<e+.08 and v!='X' else 'X'
+    if v=='A' and (loud or e-s>.18) and t-s>.04: return 'W'
     return v
 def singing(t): i=int(np.searchsorted(VT,t,'right'))-1; return i>=0 and t<VS[i][2]+.15
 def blink(t,seed=0):
