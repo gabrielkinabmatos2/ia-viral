@@ -1,0 +1,16 @@
+# arte, musica, voz e video ficam fora do repositorio publico
+*.mp4
+*.wav
+*.mp3
+*.png
+*.jpg
+*.npy
+*.ttf
+*.zip
+seg/
+aud/
+spr/
+a/
+originais/
+fonts/
+__pycache__/
