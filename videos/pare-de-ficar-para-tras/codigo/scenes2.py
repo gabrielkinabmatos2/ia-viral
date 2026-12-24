@@ -1,7 +1,7 @@
 """Planos do clipe (parte 2): gancho, rap, refrao 2, ponte e final."""
 from scenes1 import *
 from rig import _path
-GOLD=((1.0,.86,.55),(.27,.16,.02))
+GOLD=((1.16,1.02,.66),(.045,.02,.0))
 _RI={}
 def raw(n):
     if n not in _RI: _RI[n]=img(spr(n).rgba)
@@ -156,7 +156,7 @@ def s_palco(cv,u,t,T,n='c_cheer',lab=(('CHEGA DE ',WHT),('ESPERAR!',YEL)),s=4.2)
     ch(cv,n,t,540,1760,s,en=1.8,loud=True,rc=(PK,CYA),outline=[(14,BLK)]); crowd(cv,3,1590,t=t,col=(PK,CYA,YEL)[int(beat(t))%3]); crowd(cv,3,1602,t=t); lab and label(cv,[list(lab)],540,400,190,u-.05,rot=-5,seed=8)
     r=random.Random(5); [(cv.save(),cv.translate(r.random()*W,((r.random()*2100+r.uniform(300,700)*t)%2100)-80),cv.rotate(t*r.uniform(100,500)),cv.drawRect(skia.Rect(-14,-8,14,8),P((YEL,CYA,PK,WHT,GR)[i%5])),cv.restore()) for i in range(50)]
 def s_futuro(cv,u,t,T):
-    s=spr('a_futuro'); z=lerp(7.7,8.6,ease(u/T)); cv.save(); cv.translate(540,930); cv.scale(z/4,z/4); cv.translate(-s.W*.5,-s.H*.52); cv.drawImage(raw(s.n),0,0,SAMP); cv.restore()
+    s=spr('a_futuro'); z=lerp(7.9,8.6,ease(u/T)); cv.save(); cv.translate(540,-34); cv.scale(z/4,z/4); cv.translate(-s.W*.5,0); cv.drawImage(raw(s.n),0,0,SAMP); cv.restore(); cv.drawRect(skia.Rect.MakeLTRB(-60,1500,1140,2000),skia.Paint(Shader=skia.GradientShader.MakeLinear([(0,1500),(0,1730)],[C(0x120a24,0),C(0x120a24,1)])))
 def s_grupo(cv,u,t,T):
     sky(cv,t,u*100,60); focus(cv,540,700,int(t*10),WHT,60,.5,.6,.05); crowd(cv,t,1180,) if 0 else None; ch(cv,'a_bot1',t,200,1500,2.7,talk=False,rc=(WHT,CYA)); ch(cv,'a_bot2',t,880,1500,2.7,talk=False,seed=2,rc=(WHT,CYA)); ch(cv,'a_outros',t,540,1640,3.7,talk=False,en=1.5,rc=(WHT,YEL),outline=[(12,BLK)]); table(cv,1590,0x1c3f9a); ch(cv,'c_grin' if 0 else 'c_cheer',t,540,2060,3.3,en=1.6,rc=(YEL,WHT),outline=[(14,BLK)]); label(cv,[[('VEM ',WHT),('COM A GENTE!',YEL)]],540,360,180,u-.1,rot=-5,seed=5); petals(cv,t,14)
 # ---------------------------------------------------------------- PONTE
@@ -164,7 +164,7 @@ def s_seis(cv,u,t,T):
     hit=BT*3; k=cl(u/hit)*6; i=min(6,int(k)); f=k-int(k) if i<6 else 0; M=['HOJE','MÊS 1','MÊS 2','MÊS 3','MÊS 4','MÊS 5','MÊS 6']; fill(cv,0x120830,mixc(0x3a1a6a,0xff9a5a,k/6),mixc(0x2a1050,0xffd08a,k/6)); embers(cv,t,YEL,18); v=u-hit; cam(cv,1+(.08*math.exp(-v*5) if v>0 else 0),*(shake(t,14*math.exp(-v*7)) if v>0 else (0,0)))
     rr(cv,170,470,740,700,30,0xf4ead2,1,BLK,14); rr(cv,170,470,740,160,30,YEL,1,BLK,14); text(cv,'CALENDÁRIO',540,554,100,'Bangers',BLK,sw=0); text(cv,M[i],540,900,260 if i else 230,'Anton',BLK if i<6 else RED,sw=0)
     if i<6: cv.save(); cv.clipRect(skia.Rect.MakeLTRB(-60,630,W+60,2000)); cv.translate(540+400*f,630+900*f*f); cv.rotate(34*f); rr(cv,-370,0,740,540,20,0xf4ead2,1,BLK,10); text(cv,M[i],0,270,260 if i else 230,'Anton',BLK,sw=0); cv.restore()
-    if v>0: jp(cv,'半年後',920,780,150,WHT,stroke=BLK,sw=24,k=back(v/.2)); label(cv,[[('6 MESES ',YEL),('DEPOIS',WHT)]],540,330,190,v,rot=-5,seed=3)
+    if v>0: jp(cv,'半年後',985,800,150,WHT,stroke=BLK,sw=24,k=back(v/.2)); label(cv,[[('6 MESES ',YEL),('DEPOIS',WHT)]],540,330,190,v,rot=-5,seed=3)
 def s_telhado(cv,u,t,T): city(cv,t,u*50,'dawn',100); rays(cv,540,900,t,0xffe0a0,.6,14,360,0); cv.drawRect(skia.Rect.MakeLTRB(-60,1600,1140,2000),P(0x1a0f33)); cv.drawRect(skia.Rect.MakeLTRB(-60,1600,1140,1618),P(0xffb36a)); [cv.drawLine(x,1600,x,1440,P(0x1a0f33,w=14)) for x in range(-20,1140,150)]; cv.drawLine(-60,1440,1140,1440,P(0x1a0f33,w=20)); cam(cv,lerp(1.18,1,eio(u/T)),cy=1300); full(cv,'b_f_back',t,540,1660,3.2,rims=(('T',YEL,1),('L',0xffb36a,1),('R',0xffb36a,1))); petals(cv,t,20)
 def s_rpg(cv,u,t,T):
     burst(cv,t,0x2a56ff,0x060f3a,0x060f3a); aura(cv,300,1960,900,1500,t,CYA,0x1b56ff); ch(cv,'c_arms',t,500,1985,4.0,rc=(CYA,WHT),outline=[(12,BLK)]); v=ease(u/.2); rr(cv,90+(1-v)*900,240,900,440,30,0x081334,.92,CYA,10,glow=CYA); D=[('ROTEIRO',.92,RED),('EDIÇÃO',.86,YEL),('IDEIAS',.95,GR),('CORAGEM',1.,PK)]
