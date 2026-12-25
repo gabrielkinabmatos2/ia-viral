@@ -22,10 +22,9 @@ const R = { eu,
   async certificado({ curso, nome }) { const c = { codigo: 'EXEMPLO000', curso, nome: nome.trim(), emitido: new Date().toISOString() }; S[quem].certificados.push(c); return { ...c }; },
   async sair() { quem = null; return {}; } };
 const baixar = async (data, filename) => { const d = await window.claude?.use?.('downloads'); if (!d) throw Error('sem download'); await d.save({ filename, data }); return true; };
-window.PREVIA = { email: 'os2@exemplo.com', senha: 'os2123', endereco: 'seu-site.com', api: (r, d = {}) => R[r](d), video: a => a.video + '.mp4', baixar, arquivo: async id => baixar(await (await fetch(id + '.bin')).blob(), 'pacote-de-efeitos.zip') };
+window.PREVIA = { email: 'os2@exemplo.com', senha: 'os2123', endereco: 'seu-site.com', api: (r, d = {}) => R[r](d), video: a => a.video + '.mp4', baixar, arquivo: async () => { throw Error('prévia'); } };
 // escolha rápida de qual compra testar, só na tela de entrada
 new MutationObserver(() => { const f = document.querySelector('#f #email'); if (!f || document.querySelector('#teste')) return; const d = document.createElement('div'); d.id = 'teste'; d.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:22px'; d.innerHTML = '<p style="flex:1 0 100%;font-weight:650">Prévia: escolha quem está entrando</p>' + [['os2', 'Comprou os dois'], ['editor', 'Só o Editor'], ['clone', 'Só o Clone']].map(([k, t]) => '<button type="button" class="bt vazado mini" data-k="' + k + '">' + t + '</button>').join(''); f.closest('form').before(d); d.onclick = e => { const k = e.target.dataset.k; if (k) { f.value = k + '@exemplo.com'; document.querySelector('#senha').value = S[f.value]?.senha || k + '123'; } }; }).observe(document.querySelector('#app'), { childList: true });
 }
 `);
-fs.copyFileSync('entrega-arquivos/pacote-sfx.zip', D + 'pacote-sfx.bin');
 for (const n of (process.argv[2] || '').split(',').filter(Boolean)) execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${V}aula${n}.mp4`, '-vf', 'scale=720:-2', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '25', '-maxrate', '1000k', '-bufsize', '2000k', '-c:a', 'aac', '-b:a', '112k', '-movflags', '+faststart', `${D}aula${n}.mp4`]);

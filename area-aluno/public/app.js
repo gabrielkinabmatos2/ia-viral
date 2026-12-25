@@ -107,7 +107,7 @@ function telaAula(id) {
     try { await navigator.clipboard.writeText(t); b.textContent = 'Comando copiado'; setTimeout(() => b.textContent = 'Copiar comando', 2500); }
     catch { const s = getSelection(), g = document.createRange(); g.selectNodeContents(b.previousElementSibling); s.removeAllRanges(); s.addRange(g); avisar('Texto selecionado. Toque em Copiar.'); }
   });
-  document.querySelectorAll('[data-arq]').forEach(b => b.onclick = e => { e.preventDefault(); P.arquivo(b.dataset.arq).catch(() => avisar('Não deu para baixar aqui na prévia')); });
+  document.querySelectorAll('[data-arq]').forEach(b => b.onclick = e => { e.preventDefault(); P.arquivo(b.dataset.arq).catch(() => avisar('Na prévia o pacote não baixa. No site, este botão baixa o arquivo.')); });
   document.querySelectorAll('[data-m]').forEach(m => m.onchange = () => guarda.por(chave, [...document.querySelectorAll('[data-m]:checked')].map(x => +x.dataset.m)));
 
   const fim = () => {

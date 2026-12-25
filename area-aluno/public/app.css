@@ -67,7 +67,7 @@ form{display:grid;gap:18px}
 .barra .miolo{display:grid;grid-template-columns:repeat(3,1fr);max-width:560px}
 .barra a{display:grid;justify-items:center;gap:3px;padding:9px 0 8px;font-size:13px;font-weight:650;text-decoration:none;color:var(--sub)}
 .barra svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.barra a[aria-current]{color:var(--ink)}.barra a[aria-current] svg{fill:var(--am);stroke:light-dark(#000,#FFD60A)}
+.barra a[aria-current]{color:var(--ink)}.barra a[aria-current] svg{fill:var(--am);stroke:#000}
 .com-barra{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 
 /* aula */
