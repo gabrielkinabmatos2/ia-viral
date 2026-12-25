@@ -22,12 +22,14 @@ const ICO = {
 };
 const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[n]}</svg>`;
 const feita = id => !!eu.progresso[id]?.feita;
+/** Número que aparece na tela. A aula com n: 0 é a de preparação e não conta na numeração. */
+const num = (c, i) => i + 1 - (c.aulas[0]?.n === 0 ? 1 : 0);
 const achar = id => { for (const c of eu.cursos) { const i = c.aulas.findIndex(a => a.id === id); if (i >= 0) return { c, a: c.aulas[i], i, prox: c.aulas[i + 1] }; } };
 
 function tempo(c, ligado = true) {
   const f = c.aulas.filter(a => ligado && feita(a.id)).length, n = c.aulas.length;
   return `<div class="tempo" style="--n:${n}">${c.aulas.map((a, i) => { const ok = ligado && feita(a.id), t = ligado ? 'a' : 'span';
-    return `<${t} class="clipe${ok || !ligado ? ' feito' : ''}" ${ligado ? `href="#aula-${a.id}" aria-label="Aula ${i + 1}, ${esc(a.titulo)}${ok ? ', concluída' : ''}"` : ''}>${a.capa ? `<img src="capas/${a.capa}.jpg" alt="">` : ''}<b>${i + 1}</b>${ok ? `<i>${ico('ok')}</i>` : ''}</${t}>`; }).join('')}<span class="agulha" style="--x:${ligado ? f / n * 100 : 62}%"></span></div>`;
+    return `<${t} class="clipe${ok || !ligado ? ' feito' : ''}" ${ligado ? `href="#aula-${a.id}" aria-label="${num(c, i) ? 'Aula ' + num(c, i) : 'Comece aqui'}, ${esc(a.titulo)}${ok ? ', concluída' : ''}"` : ''}>${a.capa ? `<img src="capas/${a.capa}.jpg" alt="">` : ''}<b>${num(c, i)}</b>${ok ? `<i>${ico('ok')}</i>` : ''}</${t}>`; }).join('')}<span class="agulha" style="--x:${ligado ? f / n * 100 : 62}%"></span></div>`;
 }
 const campoSenha = (id, rot, ac) => `<div class="campo"><label for="${id}">${rot}</label><span class="senha"><input id="${id}" type="password" autocomplete="${ac}" autocapitalize="none" required><button type="button" data-ver="${id}">Mostrar</button></span></div>`;
 const barra = v => `<nav class="barra" aria-label="Menu"><div class="miolo">${[['aulas', 'Aulas'], ['certificado', 'Certificado'], ['conta', 'Conta']].map(([k, t]) => `<a href="#${k}" ${v === k ? 'aria-current="page"' : ''}>${ico(k)}${t}</a>`).join('')}</div></nav>`;
@@ -36,7 +38,7 @@ function enviar(sel, fn) {
   $(sel).addEventListener('submit', async e => { e.preventDefault(); const f = e.target, b = f.querySelector('.bt'), er = f.querySelector('.erro'); er.textContent = ''; b.disabled = true;
     try { await fn(f); } catch (x) { er.textContent = x.message; } finally { b.disabled = false; } });
 }
-const PORTA = { aulas: [1, 2, 3, 4, 5].map(i => ({ capa: 'aula' + i })) };
+const PORTA = { aulas: [0, 1, 2, 3, 4, 5].map(i => ({ capa: 'aula' + i, ...(i ? {} : { n: 0 }) })) };
 
 function telaEntrar() {
   pagina(`<div class="porta"><header class="faixa"><div class="miolo"><div class="topo"><span>Aulas do Gabriel KM</span></div><h1>Entre e continue de onde parou</h1>${tempo(PORTA, false)}</div></header>
@@ -81,14 +83,14 @@ function telaAulas() {
   pagina(`<div class="com-barra"><header class="faixa"><div class="miolo"><div class="topo"><span>${nome ? `Olá, ${esc(nome)}` : 'Suas aulas'}</span></div></div></header>
   ${eu.cursos.map(c => { const f = c.aulas.filter(a => feita(a.id)).length, pr = c.aulas.find(a => !feita(a.id));
     return `<section><div class="faixa" style="padding-top:0"><div class="miolo curso"><h1>${esc(c.nome)}</h1><p class="sub">${f === c.aulas.length ? 'Curso completo. Seu certificado está pronto.' : f ? `${f} de ${c.aulas.length} aulas concluídas` : esc(c.resumo)}</p>${tempo(c)}
-    <a class="bt cheio" style="background:#000;color:#fff;margin-top:18px" href="#${pr ? 'aula-' + pr.id : 'certificado'}">${pr ? (f ? 'Continuar na aula ' : 'Começar pela aula ') + (c.aulas.indexOf(pr) + 1) : 'Ver certificado'}</a></div></div>
-    <ol class="lista miolo" style="padding-block:6px 30px">${c.aulas.map((a, i) => `<li class="${feita(a.id) ? 'feita' : ''}"><a href="#aula-${a.id}"><span class="n">${i + 1}</span><span><h3>${esc(a.titulo)}</h3><span class="sub">${esc(a.resumo)}</span></span><span class="est">${feita(a.id) ? 'Concluída' : a.video ? a.minutos + ' min' : 'Leitura'}</span></a></li>`).join('')}</ol></section>`; }).join('')}</div>${barra('aulas')}`, 'Suas aulas');
+    <a class="bt cheio" style="background:#000;color:#fff;margin-top:18px" href="#${pr ? 'aula-' + pr.id : 'certificado'}">${!pr ? 'Ver certificado' : pr.n === 0 ? 'Comece aqui' : (f ? 'Continuar na aula ' : 'Começar pela aula ') + num(c, c.aulas.indexOf(pr))}</a></div></div>
+    <ol class="lista miolo" style="padding-block:6px 30px">${c.aulas.map((a, i) => `<li class="${feita(a.id) ? 'feita' : ''}"><a href="#aula-${a.id}"><span class="n">${num(c, i)}</span><span><h3>${esc(a.titulo)}</h3><span class="sub">${esc(a.resumo)}</span></span><span class="est">${feita(a.id) ? 'Concluída' : a.video ? a.minutos + ' min' : 'Leitura'}</span></a></li>`).join('')}</ol></section>`; }).join('')}</div>${barra('aulas')}`, 'Suas aulas');
 }
 function telaAula(id) {
   const r = achar(id); if (!r) { location.hash = '#aulas'; return; }
   const { c, a, i, prox } = r, chave = 'missao:' + eu.email + ':' + a.id, marc = guarda.ler(chave, []);
   const abas = [['passos', 'Passos'], ['materiais', 'Materiais'], ['missao', 'Missão'], ['ajuda', 'Ajuda']];
-  pagina(`<main class="aula"><section class="tela"><div class="topo"><a href="#aulas" aria-label="Voltar para as aulas"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 5l-7 7 7 7"/></svg>Aulas</a><span>${i + 1} de ${c.aulas.length}</span></div>
+  pagina(`<main class="aula"><section class="tela"><div class="topo"><a href="#aulas" aria-label="Voltar para as aulas"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 5l-7 7 7 7"/></svg>Aulas</a><span>${num(c, i) ? `${num(c, i)} de ${num(c, c.aulas.length - 1)}` : 'Comece aqui'}</span></div>
   ${a.video ? `<video id="v" src="${P ? P.video(a) : '/video/' + a.id}" poster="capas/${a.capa}.jpg" controls playsinline preload="metadata" controlslist="nodownload"></video>` : `<div class="falta"><h2>O vídeo desta aula ainda vai entrar</h2><p>Enquanto isso, siga o passo a passo aqui embaixo.</p></div>`}</section>
   <div><div class="info"><h1 style="font-size:clamp(28px,7vw,40px)">${esc(a.titulo)}</h1><p class="sub" style="margin-top:8px">${esc(a.resumo)}</p>
   <div class="abas" role="tablist">${abas.map(([k, t], n) => `<button role="tab" id="t-${k}" aria-controls="p-${k}" aria-selected="${!n}" ${n ? 'tabindex="-1"' : ''}>${t}</button>`).join('')}</div>
@@ -135,7 +137,7 @@ function telaCertificado() {
       : `<p>Você concluiu todas as aulas. Confira o nome: depois de emitido, ele não muda.</p><form><div class="campo"><label for="n-${c.id}">Nome completo no certificado</label><input id="n-${c.id}" autocomplete="name" maxlength="60" required value="${esc(eu.nome || '')}"></div><p class="erro" role="alert"></p><button class="bt">Emitir certificado</button></form>`}</section>`; }).join('')}</main></div>${barra('certificado')}`, 'Certificado');
   eu.cursos.forEach(async c => {
     const s = `[data-c="${c.id}"]`, ce = eu.certificados.find(x => x.curso === c.id);
-    if (ce) { const b = await imagemCertificado({ ...ce, curso: c.nome, aulas: c.aulas.map(a => a.titulo), endereco: (P?.endereco || location.host) + '/c/' + ce.codigo }); if (!$(s)) return;
+    if (ce) { const b = await imagemCertificado({ ...ce, curso: c.nome, aulas: c.aulas.map(a => a.titulo), primeira: num(c, 0), endereco: (P?.endereco || location.host) + '/c/' + ce.codigo }); if (!$(s)) return;
       $(s + ' img').src = URL.createObjectURL(b); const bt = $(s + ' [data-baixar]'); bt.disabled = false; bt.onclick = async () => { if (await salvarImagem(b, `certificado-${c.id}.png`).catch(() => false)) avisar('Certificado salvo'); }; }
     else if ($(s + ' form')) enviar(s + ' form', async () => { eu.certificados.push(await api('certificado', { curso: c.id, nome: $('#n-' + c.id).value })); telaCertificado(); });
   });
