@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.dev.vars
+# conteúdo pago: nunca vai para o repositório público
+conteudo/aulas.js
+conteudo/pasta.js
+public/privado/
+previa/
+entrega-arquivos/

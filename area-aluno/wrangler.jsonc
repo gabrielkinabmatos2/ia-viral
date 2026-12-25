@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aulas-gabriel-km",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    // tudo que precisa de login passa primeiro pelo servidor
+    "run_worker_first": ["/api/*", "/video/*", "/arquivo/*", "/privado/*", "/c/*"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "aulas-gabriel-km" }],
+  "observability": { "enabled": true }
+}

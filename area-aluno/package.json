@@ -1,0 +1,21 @@
+{
+  "name": "area-aluno",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "preparar": "node ferramentas/preparar.mjs",
+    "teste": "node testes/servidor.mjs",
+    "publicar": "wrangler deploy"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^6.0.0",
+    "wrangler": "^4.177.0"
+  },
+  "type": "module",
+  "private": "true"
+}

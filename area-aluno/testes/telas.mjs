@@ -1,0 +1,26 @@
+// Percorre o app como um aluno, no servidor de teste, e fotografa cada tela.
+import { createRequire } from 'node:module'; import { createHmac } from 'node:crypto'; const { chromium, devices } = createRequire('/usr/lib/node_modules/')('playwright');
+const B = 'http://localhost:8787', D = process.argv[2], N = Date.now(), E = `lucas.teste${N % 1e5}@gmail.com`; const b = await chromium.launch();
+const cor = process.argv[3] || 'light', c = await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, colorScheme: cor, acceptDownloads: true }), p = await c.newPage(), er = [];
+p.on('pageerror', e => er.push(e.message)); p.on('console', m => m.type() === 'error' && !/401|404/.test(m.text()) && er.push(m.text()));
+await fetch(B + '/api/admin/entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"senha":"painel-teste"}' }).then(async r => { const k = r.headers.getSetCookie()[0].split(';')[0]; const h = { 'Content-Type': 'application/json', Cookie: k }; await fetch(B + '/api/admin/token', { method: 'POST', headers: h, body: '{"token":"tok123"}' }); });
+const co = JSON.stringify({ order_id: 't' + N, order_status: 'paid', webhook_event_type: 'order_approved', Product: { product_id: 'p3', product_name: process.argv[4] || 'Editor com IA' }, Customer: { full_name: 'Lucas Andrade', email: E } });
+await fetch(`${B}/api/kiwify?signature=${createHmac('sha1', 'tok123').update(co).digest('hex')}`, { method: 'POST', body: co });
+let n = 0; const foto = async (nome, full) => { await p.waitForTimeout(500); const w = await p.evaluate(() => document.documentElement.scrollWidth); if (w > 390) er.push(nome + ' largura ' + w); await p.screenshot({ path: `${D}/${cor}-${String(++n).padStart(2, '0')}-${nome}.png`, fullPage: !!full }); };
+await p.goto(B); await p.waitForSelector('#email'); await foto('entrar', 1);
+await p.fill('#email', E); await p.fill('#senha', 'errada'); await p.click('form .bt'); await p.waitForFunction(() => document.querySelector('.erro').textContent); await foto('erro', 1);
+await p.fill('#senha', E.split('@')[0] + '123'); await p.click('form .bt'); await p.waitForSelector('#nova'); await foto('senha', 1);
+await p.fill('#nova', 'Bolo de fubá 7'); await p.fill('#de-novo', 'Bolo de fubá 7'); await p.click('form .bt'); await p.waitForSelector('#salvar:not([disabled])'); await foto('guardar', 1);
+let dl; [dl] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => { navigator.canShare = undefined; document.querySelector('#salvar').click(); })]); await dl.saveAs(`${D}/${cor}-dados.png`);
+await p.click('#ir'); await p.waitForSelector('.curso'); await foto('aulas', 1);
+await p.click('.curso .bt'); await p.waitForSelector('.abas'); await foto('aula'); await foto('aula-toda', 1);
+await p.click('#t-materiais'); await foto('materiais', 1); await p.click('#t-missao'); await p.click('.missao label'); await foto('missao', 1); await p.click('#t-ajuda'); await p.click('summary'); await foto('ajuda', 1);
+const v = await p.evaluate(async () => { const v = document.querySelector('#v'); if (!v) return 'sem vídeo'; return new Promise(r => { v.muted = true; if (v.error) return r('erro codec'); v.onloadedmetadata = () => r(v.duration); v.onerror = () => r('erro ' + v.error?.message); setTimeout(() => r('tempo ' + v.readyState), 4000); v.load(); }); }); console.log('vídeo:', v);
+for (const id of ['1', '2', '3', '4', '5']) { await p.goto(`${B}/#aula-editor-${id}`); await p.waitForFunction(i => document.querySelector('.tela span')?.textContent.startsWith(i), id); await p.click('#ok'); await p.waitForSelector('#nao'); if (id === '2') { await p.goto(B + '/#aulas'); await p.waitForSelector('.curso'); await p.waitForTimeout(700); await foto('meio'); } }
+await foto('concluida', 1); await p.goto(B + '/#certificado'); await p.waitForSelector('.cert form'); await foto('cert-nome'); await p.fill('.cert input', 'Lucas Andrade Figueiredo'); await p.click('.cert form .bt'); await p.waitForSelector('[data-baixar]:not([disabled])'); await foto('cert');
+[dl] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => { navigator.canShare = undefined; document.querySelector('[data-baixar]').click(); })]); await dl.saveAs(`${D}/${cor}-certificado.png`);
+const cod = await p.evaluate(async () => (await (await fetch('/api/eu')).json()).certificados[0].codigo); await p.goto(B + '/c/' + cod); await p.waitForSelector('#r h2'); await foto('conferir');
+await p.goto(B + '/#conta'); await p.waitForSelector('#sair'); await foto('conta', 1);
+await p.goto(B + '/painel.html'); await p.waitForSelector('#s'); await p.fill('#s', 'painel-teste'); await p.click('.bt'); await p.waitForSelector('#novo'); await foto('painel');
+const c2 = await b.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: cor, storageState: await c.storageState() }), q = await c2.newPage(); for (const [h, k] of [['#aulas', '.curso'], ['#aula-editor-4', '.abas']]) { await q.goto(B + '/' + h); await q.waitForSelector(k); await q.waitForTimeout(500); await q.screenshot({ path: `${D}/${cor}-pc${h.slice(1)}.png` }); } await q.goto(B + '/painel.html'); await q.waitForSelector('#novo'); await q.screenshot({ path: `${D}/${cor}-pcpainel.png` });
+console.log('erros:', er); await b.close();
