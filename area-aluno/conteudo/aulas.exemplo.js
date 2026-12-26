@@ -9,4 +9,9 @@ export const CURSOS = [
       ajuda: [['Dúvida comum', 'Resposta curta.']],
       missao: ['Item para marcar'],
       arquivos: [{ id: 'pacote-sfx', nome: 'pacote.zip', titulo: 'Pacote', detalhe: 'O que tem dentro' }] } ] },
+  // bonus: true libera o curso sozinho para quem tem qualquer outro ativo. Não tem certificado e não aparece no painel.
+  // cada arquivo é lido de entrega-arquivos/<id>.zip; botao muda o texto do botão de baixar
+  { id: 'claude', nome: 'Bônus: nome do bônus', bonus: true, resumo: 'Uma frase sobre o bônus.', aulas: [
+    { id: 'claude-1', titulo: 'Título da aula', resumo: 'O que a pessoa aprende.', video: 'aula6', capa: 'aula6', minutos: 2, passos: [], prompts: [], ajuda: [], missao: ['Item para marcar'],
+      arquivos: [{ id: 'skill-exemplo', nome: 'exemplo.zip', botao: 'Baixar skill', titulo: 'Exemplo', detalhe: 'Para que serve' }] } ] },
 ];

@@ -82,8 +82,8 @@ function telaAulas() {
   const nome = (eu.nome || '').split(' ')[0];
   pagina(`<div class="com-barra"><header class="faixa"><div class="miolo"><div class="topo"><span>${nome ? `Olá, ${esc(nome)}` : 'Suas aulas'}</span></div></div></header>
   ${eu.cursos.map(c => { const f = c.aulas.filter(a => feita(a.id)).length, pr = c.aulas.find(a => !feita(a.id));
-    return `<section><div class="faixa" style="padding-top:0"><div class="miolo curso"><h1>${esc(c.nome)}</h1><p class="sub">${f === c.aulas.length ? 'Curso completo. Seu certificado está pronto.' : f ? `${f} de ${c.aulas.length} aulas concluídas` : esc(c.resumo)}</p>${tempo(c)}
-    <a class="bt cheio" style="background:#000;color:#fff;margin-top:18px" href="#${pr ? 'aula-' + pr.id : 'certificado'}">${!pr ? 'Ver certificado' : pr.n === 0 ? 'Comece aqui' : (f ? 'Continuar na aula ' : 'Começar pela aula ') + num(c, c.aulas.indexOf(pr))}</a></div></div>
+    return `<section><div class="faixa${c.bonus ? ' bonus' : ''}" style="padding-top:0"><div class="miolo curso"><h1>${esc(c.nome)}</h1><p class="sub">${f === c.aulas.length ? (c.bonus ? 'Bônus completo. As skills são suas.' : 'Curso completo. Seu certificado está pronto.') : f ? `${f} de ${c.aulas.length} aulas concluídas` : esc(c.resumo)}</p>${tempo(c)}
+    ${!pr && c.bonus ? '' : `<a class="bt cheio" style="background:#000;color:#fff;margin-top:18px" href="#${pr ? 'aula-' + pr.id : 'certificado'}">${!pr ? 'Ver certificado' : pr.n === 0 ? 'Comece aqui' : (f ? 'Continuar na aula ' : 'Começar pela aula ') + num(c, c.aulas.indexOf(pr))}</a>`}</div></div>
     <ol class="lista miolo" style="padding-block:6px 30px">${c.aulas.map((a, i) => `<li class="${feita(a.id) ? 'feita' : ''}"><a href="#aula-${a.id}"><span class="n">${num(c, i)}</span><span><h3>${esc(a.titulo)}</h3><span class="sub">${esc(a.resumo)}</span></span><span class="est">${feita(a.id) ? 'Concluída' : a.video ? a.minutos + ' min' : 'Leitura'}</span></a></li>`).join('')}</ol></section>`; }).join('')}</div>${barra('aulas')}`, 'Suas aulas');
 }
 function telaAula(id) {
@@ -95,7 +95,7 @@ function telaAula(id) {
   <div><div class="info"><h1 style="font-size:clamp(28px,7vw,40px)">${esc(a.titulo)}</h1><p class="sub" style="margin-top:8px">${esc(a.resumo)}</p>
   <div class="abas" role="tablist">${abas.map(([k, t], n) => `<button role="tab" id="t-${k}" aria-controls="p-${k}" aria-selected="${!n}" ${n ? 'tabindex="-1"' : ''}>${t}</button>`).join('')}</div>
   <div class="painel" role="tabpanel" id="p-passos" aria-labelledby="t-passos"><ol class="passos">${a.passos.map(([t, d]) => `<li><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ol></div>
-  <div class="painel" role="tabpanel" id="p-materiais" aria-labelledby="t-materiais" hidden>${(a.arquivos || []).map(x => `<div class="pronto"><h3>${esc(x.titulo)}</h3><p>${esc(x.detalhe)}</p><a class="bt mini" ${P ? `href="#" data-arq="${esc(x.id)}"` : `href="/arquivo/${esc(x.id)}" download`}>Baixar pacote</a></div>`).join('')}
+  <div class="painel" role="tabpanel" id="p-materiais" aria-labelledby="t-materiais" hidden>${(a.arquivos || []).map(x => `<div class="pronto"><h3>${esc(x.titulo)}</h3><p>${esc(x.detalhe)}</p><a class="bt mini" ${P ? `href="#" data-arq="${esc(x.id)}"` : `href="/arquivo/${esc(x.id)}" download`}>${esc(x.botao || 'Baixar pacote')}</a></div>`).join('')}
     ${a.prompts.map(([t, d], n) => `<div class="pronto"><h3>${esc(t)}</h3><p>${esc(d)}</p><button class="bt mini" data-copiar="${n}">Copiar comando</button></div>`).join('')}</div>
   <div class="painel missao" role="tabpanel" id="p-missao" aria-labelledby="t-missao" hidden>${a.missao.map((m, n) => `<label><input type="checkbox" data-m="${n}" ${marc.includes(n) ? 'checked' : ''}>${esc(m)}</label>`).join('')}</div>
   <div class="painel" role="tabpanel" id="p-ajuda" aria-labelledby="t-ajuda" hidden>${a.ajuda.map(([t, d]) => `<details><summary>${esc(t)}</summary><p>${esc(d)}</p></details>`).join('')}<p style="padding-top:16px"><a class="link" href="${WHATS}" target="_blank" rel="noopener">Perguntar ao Gabriel no WhatsApp</a></p></div></div>
@@ -109,13 +109,13 @@ function telaAula(id) {
     try { await navigator.clipboard.writeText(t); b.textContent = 'Comando copiado'; setTimeout(() => b.textContent = 'Copiar comando', 2500); }
     catch { const s = getSelection(), g = document.createRange(); g.selectNodeContents(b.previousElementSibling); s.removeAllRanges(); s.addRange(g); avisar('Texto selecionado. Toque em Copiar.'); }
   });
-  document.querySelectorAll('[data-arq]').forEach(b => b.onclick = e => { e.preventDefault(); P.arquivo(b.dataset.arq).catch(() => avisar('Na prévia o pacote não baixa. No site, este botão baixa o arquivo.')); });
+  document.querySelectorAll('[data-arq]').forEach(b => b.onclick = e => { e.preventDefault(); P.arquivo(b.dataset.arq).catch(() => avisar('Na prévia este arquivo não baixa. No site, o botão baixa normalmente.')); });
   document.querySelectorAll('[data-m]').forEach(m => m.onchange = () => guarda.por(chave, [...document.querySelectorAll('[data-m]:checked')].map(x => +x.dataset.m)));
 
   const fim = () => {
     const ok = feita(a.id), tudo = c.aulas.every(x => feita(x.id));
     $('#fim').innerHTML = !ok ? '<button class="bt cheio" id="ok">Marcar como concluída</button>'
-      : `<p style="font-weight:700;color:var(--ok)">Aula concluída</p>${tudo ? '<a class="bt cheio" href="#certificado">Pegar meu certificado</a>' : prox ? `<a class="bt cheio" href="#aula-${prox.id}">Ir para: ${esc(prox.titulo)}</a>` : '<a class="bt cheio" href="#aulas">Ver as aulas que faltam</a>'}<button class="link" id="nao">Desmarcar</button>`;
+      : `<p style="font-weight:700;color:var(--ok)">Aula concluída</p>${tudo ? (c.bonus ? '<a class="bt cheio" href="#aulas">Voltar para as aulas</a>' : '<a class="bt cheio" href="#certificado">Pegar meu certificado</a>') : prox ? `<a class="bt cheio" href="#aula-${prox.id}">Ir para: ${esc(prox.titulo)}</a>` : '<a class="bt cheio" href="#aulas">Ver as aulas que faltam</a>'}<button class="link" id="nao">Desmarcar</button>`;
     const muda = v => async e => { e.currentTarget.disabled = true; try { await api('progresso', { aula: a.id, feita: v }); (eu.progresso[a.id] ??= { segundos: 0 }).feita = v ? new Date().toISOString() : null; if (v) avisar('Aula concluída'); } catch (x) { avisar(x.message); } fim(); };
     if (!ok) $('#ok').onclick = muda(true); else $('#nao').onclick = muda(false);
   };
@@ -129,13 +129,14 @@ function telaAula(id) {
   v.onended = () => { grava(true); $('#fim').scrollIntoView({ block: 'center' }); };
   v.onerror = () => avisar('O vídeo não abriu. Confira a internet e volte nesta aula.');
 }
+const comCertificado = () => eu.cursos.filter(c => !c.bonus);
 function telaCertificado() {
-  pagina(`<div class="com-barra"><header class="faixa"><div class="miolo" style="padding-block:24px"><h1>Certificado</h1></div></header><main class="miolo" style="max-width:820px">${eu.cursos.map(c => {
+  pagina(`<div class="com-barra"><header class="faixa"><div class="miolo" style="padding-block:24px"><h1>Certificado</h1></div></header><main class="miolo" style="max-width:820px">${comCertificado().map(c => {
     const falta = c.aulas.filter(a => !feita(a.id)), ce = eu.certificados.find(x => x.curso === c.id);
     return `<section class="cert" data-c="${c.id}"><h2>${esc(c.nome)}</h2>${ce ? '<img class="papel" alt="Seu certificado" style="aspect-ratio:2000/1414"><button class="bt" data-baixar disabled>Baixar certificado</button>'
       : falta.length ? `<p>${falta.length === 1 ? 'Falta só 1 aula' : `Faltam ${falta.length} aulas`} para liberar: ${falta.map(a => esc(a.titulo)).join(', ')}.</p><a class="bt" href="#aula-${falta[0].id}">Ir para a próxima aula</a>`
       : `<p>Você concluiu todas as aulas. Confira o nome: depois de emitido, ele não muda.</p><form><div class="campo"><label for="n-${c.id}">Nome completo no certificado</label><input id="n-${c.id}" autocomplete="name" maxlength="60" required value="${esc(eu.nome || '')}"></div><p class="erro" role="alert"></p><button class="bt">Emitir certificado</button></form>`}</section>`; }).join('')}</main></div>${barra('certificado')}`, 'Certificado');
-  eu.cursos.forEach(async c => {
+  comCertificado().forEach(async c => {
     const s = `[data-c="${c.id}"]`, ce = eu.certificados.find(x => x.curso === c.id);
     if (ce) { const b = await imagemCertificado({ ...ce, curso: c.nome, aulas: c.aulas.map(a => a.titulo), primeira: num(c, 0), endereco: (P?.endereco || location.host) + '/c/' + ce.codigo }); if (!$(s)) return;
       $(s + ' img').src = URL.createObjectURL(b); const bt = $(s + ' [data-baixar]'); bt.disabled = false; bt.onclick = async () => { if (await salvarImagem(b, `certificado-${c.id}.png`).catch(() => false)) avisar('Certificado salvo'); }; }

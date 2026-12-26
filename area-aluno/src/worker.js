@@ -4,7 +4,8 @@ import { preparar, agora, ajuste, gravarAjuste, garantirAluno, cursosDe } from '
 import { assinaturaValida, ler, aplicar, registrar } from './kiwify.js';
 import { servir } from './arquivos.js';
 
-const DIA = 86400e3, IDS = CURSOS.map(c => c.id);
+// O bônus não se vende separado: ele vem junto com qualquer curso ativo, então fica fora do painel e da Kiwify.
+const DIA = 86400e3, IDS = CURSOS.filter(c => !c.bonus).map(c => c.id), BONUS = CURSOS.filter(c => c.bonus).map(c => c.id);
 const json = (d, status = 200, extra = {}) => new Response(JSON.stringify(d), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
 const erro = (msg, status = 400) => json({ erro: msg }, status);
 class Falha extends Error { constructor(m, s = 400) { super(m); this.s = s; } }
@@ -42,15 +43,17 @@ async function senhaCerta(env, al, senha) {
   if (!al.senha) return iguais(senha.trim().toLowerCase(), senhaPadrao(al.email));
   return iguais(await hashSenha(senha, al.sal, env.SEGREDO), al.senha);
 }
+/** Cursos comprados mais o bônus. */
+async function acessoDe(env, email) { const ids = await cursosDe(env.DB, email); return ids.length ? [...ids, ...BONUS] : ids; }
 async function estado(env, al) {
-  const ids = await cursosDe(env.DB, al.email);
+  const ids = await acessoDe(env, al.email);
   const { results: pr } = await env.DB.prepare('SELECT aula, feita, segundos FROM progresso WHERE aluno=?').bind(al.id).all();
   const { results: ce } = await env.DB.prepare('SELECT codigo, curso, nome, emitido FROM certificados WHERE aluno=?').bind(al.id).all();
   return { email: al.email, nome: al.nome, primeiroAcesso: !al.senha, cursos: CURSOS.filter(c => ids.includes(c.id)), progresso: Object.fromEntries(pr.map(p => [p.aula, { feita: p.feita, segundos: p.segundos }])), certificados: ce };
 }
 async function exigirAula(env, al, id) {
   const a = AULAS[id];
-  if (!a || !(await cursosDe(env.DB, al.email)).includes(a.curso)) throw new Falha('Esta aula não está no seu plano', 403);
+  if (!a || !(await acessoDe(env, al.email)).includes(a.curso)) throw new Falha('Esta aula não está no seu plano', 403);
   return a;
 }
 const ESTADO_SEM_CURSO = 'Este e-mail não tem um curso ativo. Use o mesmo e-mail da compra ou chame o Gabriel no WhatsApp.';
@@ -83,7 +86,8 @@ const ALUNO = {
   },
   async certificado(env, al, d) {
     const c = CURSOS.find(x => x.id === d.curso);
-    if (!c || !(await cursosDe(env.DB, al.email)).includes(c.id)) throw new Falha('Este curso não está no seu plano', 403);
+    if (!c || !(await acessoDe(env, al.email)).includes(c.id)) throw new Falha('Este curso não está no seu plano', 403);
+    if (c.bonus) throw new Falha('O bônus não tem certificado');
     const ja = await env.DB.prepare('SELECT codigo,curso,nome,emitido FROM certificados WHERE aluno=? AND curso=?').bind(al.id, c.id).first();
     if (ja) return json(ja);
     const { results } = await env.DB.prepare('SELECT aula FROM progresso WHERE aluno=? AND feita IS NOT NULL').bind(al.id).all(), f = results.map(r => r.aula);
@@ -105,7 +109,7 @@ const ADMIN = {
       'SELECT aluno, COUNT(*) n FROM progresso WHERE feita IS NOT NULL GROUP BY aluno', 'SELECT * FROM avisos ORDER BY id DESC LIMIT 60', 'SELECT aluno, COUNT(*) n FROM certificados GROUP BY aluno'].map(s => env.DB.prepare(s)));
     const m = (r, k) => Object.fromEntries(r.results.map(x => [x[k], x.n]));
     const P = m(pr, 'aluno'), C = m(ce, 'aluno');
-    return json({ alunos: al.results.map(a => ({ ...a, feitas: P[a.id] || 0, certificados: C[a.id] || 0, pedidos: pe.results.filter(p => p.email === a.email) })), avisos: av.results, temToken: !!(env.KIWIFY_TOKEN || await ajuste(env.DB, 'kiwify_token')), cursos: CURSOS.map(c => ({ id: c.id, nome: c.nome })) });
+    return json({ alunos: al.results.map(a => ({ ...a, feitas: P[a.id] || 0, certificados: C[a.id] || 0, pedidos: pe.results.filter(p => p.email === a.email) })), avisos: av.results, temToken: !!(env.KIWIFY_TOKEN || await ajuste(env.DB, 'kiwify_token')), cursos: CURSOS.filter(c => !c.bonus).map(c => ({ id: c.id, nome: c.nome })) });
   },
   /** Deixa o aluno exatamente com estes cursos (compras por Pix, correções). */
   async aluno(env, d) {

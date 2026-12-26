@@ -33,6 +33,9 @@ form{display:grid;gap:18px}
 .faixa{background:var(--am);color:#000;padding-top:env(safe-area-inset-top);overflow:hidden}
 .faixa :focus-visible{outline-color:#000}
 .faixa .sub{color:#3b3200}
+.faixa.bonus{background:#ff6e24}
+.faixa.bonus .curso{padding-top:22px}
+.faixa.bonus .sub{color:#331000}
 .topo{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:12px;font-weight:750}
 .topo a,.topo button{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;background:none;border:0;font-weight:750}
 .tempo{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;padding-top:26px}
